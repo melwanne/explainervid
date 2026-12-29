@@ -1,0 +1,86 @@
+EVERYTHING YOU CAN WRITE IN A STORY FILE
+This page is only for reading. Start a short with: npm run story -- new my-short
+
+Title:       up to 100 characters; also the title you post (goes at the top of the file)
+Description: what you post under the video, on one line (goes at the top of the file)
+Style:       rough brush (the usual one), dark ink, retro print, woodblock print (goes at the top of the file)
+Mix:         1 to 99, for a different set of layouts (goes at the top of the file)
+Sounds:      on, off (goes at the top of the file; on if you leave it out)
+Shot:        close-up, two people, object, wide, medium, low angle, split panel
+Character:   Sam, Frodo, Gandalf, Aragorn, Galadriel, Gollum, Sauron,
+             King of the Dead, Treebeard
+With:        the second person, for: two people, split panel. In a "retro print" wide
+             shot they loom in the sky, and you can leave it out
+Background:  fortress, harbor, village, dark tower, black gate,
+             rocky hills, dead marshes, stone of erech, haunted mountain,
+             dark forest, mount doom
+Camera:      creeps in, drops down, climbs, pans, pulls back
+             (only for wide, medium and low angle in "retro print"; leave it out to creep in)
+Cut:         on the move. The scene before starts the move and this one finishes it. Both need
+             the same Character and Action, and a different Shot. Only in "retro print"
+Layout:      full page, eye strip, low strip, middle strip, side column, corner inset,
+             three steps, broken frame, two beats, diagonal duel,
+             side by side, eye duel, cross cut, trio, reply inset,
+             five cells, shards, film strip, round insets, lightning,
+             three way, scattered cards
+             (leave it out to get a mix with no repeats)
+Action:      stays still, raises hand to refuse, looks away, bows head,
+             steps back, leans in, holds out an object, crosses arms,
+             puts hand on heart, points, thinks, clasps hands, hides face,
+             shouts, kneels, holds sword, surges up, raises sword,
+             raises staff, walks
+Object:      One Ring, light of Galadriel, lantern
+Mood:        serious, gentle, shocked, pained
+Light:       right, left
+Place sound: any background, or none. Leave it out to hear the scene's own background
+Sound:       sword swing, deep hit, low boom, ring shimmer, paper slide,
+             cloth rustle, footsteps, footstep, axe chop, wood creak, tree crash, roar,
+             deep voices, heavy step, leaves rustle, stone crack,
+             wall crash, stones land, fire burst, jaws snap, long fall,
+             steam hiss (also a spider's hiss), blade scrape, wing beat, monster growl, monster breath (one slow
+             breath of something huge asleep, 1.7 s), eagle cry,
+             wraith shriek, arrow flight,
+             or none.
+             Say when, like: sword swing at 50%. For a quieter one: soft heavy step at 80%
+             A scene with a Drawing must have this line: every important action is heard
+             (leave it out to get sounds that suit the action)
+Impact:      yes, or its moment like 60%. Two frames of pure black and cream ink on the
+             biggest blow, with a deep hit. One scene per short. Not in "dark ink"
+Words:       what the voice says, and the captions
+Length:      2 to 20 seconds. Only for trying a scene; the voice sets it in a finished short
+Drawing:     your own scene file, like garden.js, instead of the lines above
+
+WHAT GOES TOGETHER
+- "holds out an object" needs an Object line.
+- The "object" shot only works with "holds out an object".
+- "medium" and "low angle" are only in "retro print". There, "wide", "medium" and "low angle" show the
+  whole body, so far for Sam, Frodo, Gandalf and Aragorn, with every action. "kneels" and "walks" need "wide".
+- "surges up", "raises sword" and "raises staff" are only for Aragorn (sword) and Gandalf (staff), and only when the story
+  itself has them rise up. Most shorts don't need them.
+- "surges up" (wide) must be followed by "raises sword" (for Gandalf "raises staff"; low angle) for the same person: one big move over two
+  scenes. They bring their own page and camera. Add With: Sauron to "surges up" to make him loom.
+- "middle strip" only suits "wide".
+- In "dark ink", "walks" only works in the "wide" shot.
+- In "dark ink", "wide" also allows: stays still, raises hand to refuse, steps back, holds out an object.
+- Gollum can: stays still, looks away, leans in, points, thinks, clasps hands, hides face.
+- Treebeard can: stays still, looks away, bows head, leans in, in the shots close-up, two people and split panel.
+- Sauron can: stays still, leans in, crosses arms, points.
+- Gollum and Sauron only look serious, and can't be in "object" or "wide" yet.
+
+- Layouts are in "retro print" and, fewer of them, in "rough brush" (below). Diagonal duel, side by side, eye duel, reply inset,
+  cross cut, trio, three way and scattered cards need two people; the others are for one person. Full page suits both, but not "split panel".
+
+These poses are only in "retro print": crosses arms, puts hand on heart, points,
+thinks, clasps hands, hides face, shouts.
+The King of the Dead is only in "retro print", as a ghost. Treebeard and the dark forest are only in "retro print" too.
+The style "retro print" doesn't have light from the left yet.
+- "woodblock print" can do everything "retro print" can, in aged inks with curling fire and clouds.
+  It alone has "Held pose: yes" (or its moment, like 40%): one fast move, then the person keeps still.
+  One scene per short, for the turning point. Not with Cut, Impact, or an action with no move.
+- "rough brush" is drawn from scratch with a worn brush: shaky lines, patchy ink, torn clothes. It draws every
+  character and background above, all seen from the side, and not everyone does every action.
+  Shots: close-up, medium, wide, two people. No Camera, Cut or Light. "View: side left" turns the picture round.
+  Layouts there: full page for any shot; for close-up also eye strip, low strip, side column, corner inset, three steps,
+  broken frame, shards; medium: eye strip, corner inset, side column, broken frame; wide: middle strip, corner inset,
+  low strip; two people: eye duel, diagonal duel, reply inset. Leave the line out and one or two scenes get panels.
+  "holds sword" is for Aragorn, Frodo (Sting) and Sam. "Impact" drops the picture to flat black, red and bone for a moment.

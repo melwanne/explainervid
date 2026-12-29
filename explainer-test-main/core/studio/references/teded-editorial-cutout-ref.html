@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wolverine's Healing Factor Is a Curse, Not a Gift</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { TAU, clamp, lerp, Easing, spring } from "/core/runtime/motion.js";
+import {
+  TAISHO_PAL,
+  createTaishoStock,
+  drawHumanoidRig,
+  drawGPenStroke,
+  sampleQuad,
+  drawMangaSpeedLines,
+  drawMangaLayout,
+  drawPerspectiveStage,
+  drawAnatomicalFist,
+  drawAnatomicalSkullAndRibs,
+  drawAtmosphereLayer,
+  drawChiaroscuroLight,
+} from "/core/runtime/taisho-rig.js";
+
+const DURATION = 33.40;
+
+const EVENTS = [
+  { t: 0.18, sfx: "slash", gain: 0.85 },
+  { t: 2.20, sfx: "blade_unsheath", gain: 0.72 },
+  { t: 3.42, sfx: "sub_drop", gain: 0.72 },
+  { t: 4.70, sfx: "paper_flip", gain: 0.54 },
+  { t: 6.30, sfx: "crack", gain: 0.78 },
+  { t: 8.50, sfx: "slash", gain: 0.68 },
+  { t: 12.20, sfx: "paper_flip", gain: 0.52 },
+  { t: 14.75, sfx: "heartbeat", gain: 0.72 },
+  { t: 16.80, sfx: "paper_flip", gain: 0.50 },
+  { t: 20.60, sfx: "paper_flip", gain: 0.48 },
+  { t: 22.00, sfx: "heartbeat", gain: 0.68 },
+  { t: 25.90, sfx: "paper_flip", gain: 0.54 },
+  { t: 28.55, sfx: "crack", gain: 0.82 },
+  { t: 29.20, sfx: "blade_unsheath", gain: 0.78 },
+  { t: 32.95, sfx: "whoosh", gain: 0.48 }
+];
+
+// 9 Snappy High-Retention Cinematic Cuts (2.2s-4.6s rhythm, instant 0.18s hook!)
+const CUTS = [
+  { start: 0.00,  end: 2.20 },  // Shot 1 (2.2s): INSTANT 0.18s HOOK — Macro Chiaroscuro Logan + Claws Ripping Screen (full_bleed, Dutch tilt)
+  { start: 2.20,  end: 4.70 },  // Shot 2 (2.5s): Fast Cut — Steel Slash / Bloodshot Eyes / Cracked Dog Tags (eye_strip_mid)
+  { start: 4.70,  end: 8.50 },  // Shot 3 (3.8s): Weapon X Corridor — Massive Waist-Up Roaring Logan + Healing Inset (inset_cutaway)
+  { start: 8.50,  end: 12.20 }, // Shot 4 (3.7s): Visceral Pain — Erupting Claws Fist vs. Nerve Shockwaves (diagonal_duel)
+  { start: 12.20, end: 16.80 }, // Shot 5 (4.6s): Adamantium Poison — Anatomical Fist vs. Skull & Ribcage (vertical_diptych)
+  { start: 16.80, end: 20.60 }, // Shot 6 (3.8s): Rainy Cemetery — Grieving Eyes + Massive Waist-Up Logan in Rain (eye_strip_top)
+  { start: 20.60, end: 25.90 }, // Shot 7 (5.3s): Generations Turning to Dust — Soldiers / Lovers / Graves (triptych_cascade)
+  { start: 25.90, end: 29.20 }, // Shot 8 (3.3s): Weapon X Helmet Shattering Under Crimson X Slash (full_bleed)
+  { start: 29.20, end: 33.40 }  // Shot 9 (4.2s): Climax — Monumental Waist-Up Classic Yellow/Black Wolverine (full_bleed, Dutch tilt)
+];
+
+const st = new ExplainerStage({
+  id: "wolverine-healing-curse-taisho",
+  title: "Wolverine's Healing Factor Is a Curse, Not a Gift",
+  duration: DURATION,
+  fps: 30,
+  bg: "#120E10",
+  events: EVENTS,
+  music: { preset: "docu_drone" }
+});
+const c = st.ctx;
+const PI = Math.PI;
+const sin = Math.sin, cos = Math.cos;
+
+let captionData = null;
+try {
+  const resp = await fetch("./out/captions.json");
+  if (resp.ok) captionData = await resp.json();
+} catch {}
+
+// Desaturated 1920s Suehiro Maruo Taishō Woodblock + Canon Wolverine Palette!
+const PAL = {
+  ...TAISHO_PAL,
+  wolvYellow:  "#C9A23F",
+  wolvBlue:    "#222E44",
+  leather:     "#4A3222",
+  denim:       "#253145",
+  tankWhite:   "#EAE1CE",
+  steel:       "#CFD6DC",
+  steelDk:     "#79828B",
+  hairDark:    "#141012",
+  labCyan:     "#63B8C8",
+};
+
+const stock = createTaishoStock(c, 7731);
+
+function paintSky(topCol, botCol) {
+  const g = c.createLinearGradient(0, 0, 0, st.H);
+  g.addColorStop(0, topCol);
+  g.addColorStop(1, botCol);
+  c.fillStyle = g;
+  c.fillRect(0, 0, st.W, st.H);
+}
+
+function drawFocusLines(cx, cy, innerR, outerR, count = 62, col = "rgba(18, 14, 16, 0.28)") {
+  c.save();
+  c.strokeStyle = col;
+  c.lineWidth = 1.6;
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * TAU;
+    const r0 = innerR + (i % 3) * 26;
+    c.beginPath();
+    c.moveTo(cx + cos(a) * r0, cy + sin(a) * r0);
+    c.lineTo(cx + cos(a) * outerR, cy + sin(a) * outerR);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function drawWoodblockBorder(col = "rgba(18, 14, 16, 0.42)") {
+  c.save();
+  c.strokeStyle = col;
+  c.lineWidth = 2.0;
+  c.strokeRect(16, 16, st.W - 32, st.H - 32);
+  c.lineWidth = 1.0;
+  c.strokeRect(24, 24, st.W - 48, st.H - 48);
+  c.restore();
+}
+
+function drawBloom(x, y, r, innerCol, midCol, alpha = 0.65) {
+  c.save();
+  c.globalCompositeOperation = "screen";
+  c.globalAlpha = alpha;
+  const g = c.createRadialGradient(x, y, r * 0.06, x, y, r);
+  g.addColorStop(0, innerCol);
+  g.addColorStop(0.45, midCol);
+  g.addColorStop(1, "rgba(0, 0, 0, 0)");
+  c.fillStyle = g;
+  c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+  c.restore();
+}
+
+// Localized soft ink vignette ONLY behind the caption band (fades cleanly to 0 at both edges — no seam!)
+function drawLocalizedCaptionScrim() {
+  const y0 = st.isPortrait ? st.H * 0.67 : st.H * 0.73;
+  const y1 = st.isPortrait ? st.H * 0.91 : st.H * 0.98;
+  const g = c.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, "rgba(14, 10, 12, 0)");
+  g.addColorStop(0.35, "rgba(14, 10, 12, 0.74)");
+  g.addColorStop(0.68, "rgba(14, 10, 12, 0.74)");
+  g.addColorStop(1, "rgba(14, 10, 12, 0)");
+  c.fillStyle = g;
+  c.fillRect(0, y0, st.W, y1 - y0);
+}
+
+function applyCameraShake(t, hitTime, duration = 0.28, mag = 12.0) {
+  const dt = t - hitTime;
+  if (dt < 0 || dt > duration) return;
+  const decay = 1 - dt / duration;
+  c.translate(sin(dt * 104) * mag * decay, cos(dt * 118) * mag * decay);
+}
+
+function drawImpactFlash(intensity, color = "rgba(250, 244, 230, 0.45)") {
+  if (intensity <= 0.01) return;
+  c.save();
+  c.globalAlpha = clamp(intensity, 0, 1);
+  c.fillStyle = color;
+  c.fillRect(0, 0, st.W, st.H);
+  c.restore();
+}
+
+function drawTornPaperWipe(progress, col = PAL.sumi) {
+  if (progress <= 0 || progress >= 1) return;
+  const edgeX = lerp(-180, st.W + 220, Easing.easeInOutCubic(progress));
+  c.save();
+  c.fillStyle = col;
+  c.beginPath();
+  c.moveTo(edgeX - 340, 0);
+  for (let y = 0; y <= st.H; y += 52) {
+    c.lineTo(edgeX + sin(y * 0.03 + 1.2) * 30 + cos(y * 0.08) * 12, y);
+  }
+  c.lineTo(edgeX - 340, st.H);
+  c.closePath();
+  c.fill();
+  c.restore();
+}
+
+function overlayPaperGrain(strength = 0.36) {
+  c.save();
+  c.globalCompositeOperation = "multiply";
+  c.globalAlpha = 0.46;
+  c.drawImage(stock.pools, 0, 0, st.W, st.H);
+  c.restore();
+  c.save();
+  c.globalAlpha = 0.86;
+  c.drawImage(stock.grain, 0, 0, st.W, st.H);
+  c.restore();
+  const cx = st.W * 0.5, cy = st.H * 0.44;
+  const g = c.createRadialGradient(cx, cy, Math.min(st.W, st.H) * 0.34, cx, cy, Math.hypot(st.W, st.H) * 0.62);
+  g.addColorStop(0, "rgba(18, 14, 16, 0)");
+  g.addColorStop(1, `rgba(18, 14, 16, ${strength})`);
+  c.fillStyle = g;
+  c.fillRect(0, 0, st.W, st.H);
+}
+
+// Reusable Gleaming 3 Adamantium Claws with Metallic Bevel & Specular Edge
+function drawAdamantiumClaws(x, y, angle, length, spread = 24, extendP = 1.0) {
+  const L = length * clamp(extendP, 0, 1);
+  if (L < 4) return;
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  for (const offset of [-spread, 0, spread]) {
+    c.fillStyle = PAL.steel;
+    c.beginPath();
+    c.moveTo(offset - 5.5, 0);
+    c.lineTo(offset - 3.8, -L * 0.82);
+    c.lineTo(offset, -L);
+    c.lineTo(offset + 3.8, -L * 0.82);
+    c.lineTo(offset + 5.5, 0);
+    c.closePath();
+    c.fill();
+    c.fillStyle = PAL.steelDk;
+    c.beginPath();
+    c.moveTo(offset, 0); c.lineTo(offset, -L); c.lineTo(offset + 3.8, -L * 0.82); c.lineTo(offset + 5.5, 0);
+    c.closePath(); c.fill();
+    c.strokeStyle = PAL.sumi; c.lineWidth = 2.2;
+    c.beginPath();
+    c.moveTo(offset - 5.5, 0); c.lineTo(offset - 3.8, -L * 0.82); c.lineTo(offset, -L);
+    c.lineTo(offset + 3.8, -L * 0.82); c.lineTo(offset + 5.5, 0); c.stroke();
+  }
+  c.restore();
+}
+
+// High-Contrast Suehiro Maruo Macro Portrait of Logan (Heavy Kuro-Beta Ink Shadow, Swept Winged Hair, Mutton-Chops!)
+function drawLoganMacroPortrait(cx, cy, scale, lt, mood = "fierce", heavyShadow = true) {
+  c.save();
+  c.translate(cx, cy);
+  c.scale(scale, scale);
+
+  // Swept Organic Winged Wolverine Hair (no flat cap — wild upward horns + central widow's peak!)
+  const hair = new Path2D(
+    "M-142 -28 C-178 -76 -215 -140 -238 -198 C-185 -184 -152 -168 -122 -206 " +
+    "C-82 -242 -36 -232 0 -192 C36 -232 82 -242 122 -206 C152 -168 185 -184 238 -198 " +
+    "C215 -140 178 -76 142 -28 L134 102 L-134 102 Z"
+  );
+  c.fillStyle = PAL.hairDark; c.fill(hair);
+  c.strokeStyle = PAL.sumi; c.lineWidth = 3.0; c.stroke(hair);
+
+  // Sculpted Rugged Jaw & Cheekbones
+  const face = new Path2D(
+    "M-130 -128 Q0 -168 130 -128 L138 35 C122 142 66 196 0 206 C-66 196 -122 142 -138 35 Z"
+  );
+  c.fillStyle = PAL.ivory; c.fill(face);
+  c.save(); c.clip(face);
+  c.fillStyle = stock.wash; c.fillRect(-145, -175, 290, 395);
+  c.fillStyle = stock.screentoneLight; c.fillRect(-145, -175, 145, 395);
+  c.fillStyle = stock.hatch; c.fillRect(-145, -175, 145, 395);
+  // HEAVY SUEHIRO MARUO CHIAROSCURO SHADOW MASK (carves dramatic anime lighting across left 45% of face!)
+  if (heavyShadow) {
+    c.fillStyle = "rgba(16, 12, 14, 0.56)";
+    c.beginPath();
+    c.moveTo(-148, -175); c.lineTo(-10, -175);
+    c.bezierCurveTo(-24, -60, -8, 42, -16, 212);
+    c.lineTo(-148, 212); c.closePath(); c.fill();
+  }
+  // Iconic Heavy Mutton-Chop Sideburns
+  c.fillStyle = PAL.hairDark;
+  c.beginPath(); c.moveTo(-142, -55); c.lineTo(-94, -30); c.lineTo(-80, 88); c.lineTo(-125, 156); c.lineTo(-148, 120); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(142, -55); c.lineTo(94, -30); c.lineTo(80, 88); c.lineTo(125, 156); c.lineTo(148, 120); c.closePath(); c.fill();
+  // Cheekbone G-pen hatch lines
+  c.strokeStyle = "rgba(18, 14, 16, 0.42)"; c.lineWidth = 1.6;
+  for (let i = 0; i < 6; i++) {
+    c.beginPath(); c.moveTo(-102, 26 + i * 11); c.lineTo(-54, 38 + i * 9); c.stroke();
+  }
+  c.restore();
+  c.strokeStyle = PAL.sumi; c.lineWidth = 2.4; c.stroke(face);
+  // Heavy directional G-pen ink along shadowed left jaw & chin!
+  drawGPenStroke(c, [[-136, 15], [-124, 115], [-74, 178], [0, 206], [42, 196]], 6.8, PAL.sumi, true);
+
+  // Forehead bangs & deep brow furrows
+  c.fillStyle = PAL.hairDark;
+  c.beginPath(); c.moveTo(-132, -120); c.quadraticCurveTo(-50, -148, 0, -104); c.quadraticCurveTo(50, -148, 132, -120); c.lineTo(126, -160); c.lineTo(-126, -160); c.closePath(); c.fill();
+  c.strokeStyle = PAL.sumi; c.lineWidth = 2.4;
+  c.beginPath(); c.moveTo(-14, -76); c.lineTo(-10, -38); c.moveTo(14, -76); c.lineTo(10, -38); c.stroke();
+
+  const blink = Math.abs((lt % 3.8) - 1.9) < 0.08 ? 0.14 : 1.0;
+  for (const sx of [-1, 1]) {
+    c.fillStyle = PAL.hairDark;
+    c.beginPath();
+    if (mood === "grief") {
+      c.moveTo(sx * 98, -40); c.lineTo(sx * 16, -64); c.lineTo(sx * 20, -48); c.lineTo(sx * 94, -28);
+    } else {
+      c.moveTo(sx * 98, -66); c.lineTo(sx * 16, -40); c.lineTo(sx * 20, -26); c.lineTo(sx * 94, -48);
+    }
+    c.closePath(); c.fill();
+    // Separate beginPath per eye!
+    c.fillStyle = PAL.ivory;
+    c.beginPath(); c.ellipse(sx * 54, -18, 26, 12 * blink, sx * -0.07, 0, TAU); c.fill();
+    c.strokeStyle = PAL.sumi; c.lineWidth = 3.2; c.stroke();
+    if (blink > 0.3) {
+      c.fillStyle = mood === "fierce" ? "#6E1118" : "#3A281A";
+      c.beginPath(); c.arc(sx * 54, -18, 9.0, 0, TAU); c.fill();
+      c.fillStyle = PAL.sumi; c.beginPath(); c.arc(sx * 54, -18, 4.8, 0, TAU); c.fill();
+      c.fillStyle = PAL.ivory; c.beginPath(); c.arc(sx * 57, -21, 2.2, 0, TAU); c.fill();
+    }
+  }
+  // Rugged nose & battle scar
+  c.strokeStyle = PAL.sumi; c.lineWidth = 2.8;
+  c.beginPath(); c.moveTo(0, -28); c.lineTo(-8, 42); c.quadraticCurveTo(0, 54, 16, 46); c.stroke();
+  drawGPenStroke(c, [[42, 10], [66, 28], [88, 48]], 3.6, PAL.crimson, true);
+
+  if (mood === "fierce") {
+    c.fillStyle = PAL.ivory;
+    c.beginPath(); c.roundRect(-58, 86, 116, 36, 8); c.fill();
+    c.strokeStyle = PAL.sumi; c.lineWidth = 3.0; c.stroke();
+    c.beginPath(); c.moveTo(-56, 104); c.lineTo(56, 104); c.stroke();
+    for (let tx = -36; tx <= 36; tx += 18) {
+      c.beginPath(); c.moveTo(tx, 88); c.lineTo(tx, 120); c.stroke();
+    }
+  } else {
+    drawGPenStroke(c, sampleQuad(-46, 108, 0, 96, 46, 108, 8), 3.8, PAL.sumi, true);
+  }
+  c.restore();
+}
+
+// =========================================================================
+// SHOT 1 (0.00..2.20s): INSTANT 0.18s KINETIC HOOK — CLAWS RIPPING ACROSS SCREEN!
+// =========================================================================
+function shotInstantHook(lt) {
+  const isP = st.isPortrait;
+  const cx = st.W * 0.5;
+  const cy = isP ? 740 : 480;
+  const slashP = Easing.easeOutCubic(clamp((lt - 0.12) / 0.28, 0, 1));
+  const zoom = lerp(1.24, 1.04, Easing.easeOutCubic(clamp(lt / 2.20, 0, 1)));
+
+  paintSky(PAL.washi, PAL.washiWarm);
+  c.fillStyle = stock.screentoneLight; c.fillRect(0, 0, st.W, st.H);
+
+  c.save();
+  applyCameraShake(lt, 0.18, 0.34, 18.0);
+  c.translate(cx, cy);
+  c.rotate(-0.055); // Dramatic Dutch tilt!
+  c.scale(zoom, zoom);
+  c.translate(-cx, -cy);
+
+  drawFocusLines(cx, cy - 40, 180, st.H * 0.95, 72, "rgba(184, 29, 36, 0.34)");
+  drawLoganMacroPortrait(cx, cy - 30, isP ? 1.88 : 1.24, lt, "fierce", true);
+
+  // 3 MASSIVE ADAMANTIUM CLAWS RIPPING ACROSS THE SCREEN AT t = 0.18s!
+  drawAdamantiumClaws(cx + (isP ? 280 : 320), isP ? 1560 : 940, -0.46, isP ? 1420 : 960, isP ? 62 : 44, slashP);
+  if (slashP > 0.15) {
+    // 3 Crimson Diagonal Slash Tears & Ink Splatter Spraying Across Frame!
+    for (const off of [-62, 0, 62]) {
+      drawGPenStroke(c, [
+        [cx + 340 + off, cy + 540],
+        [cx + off * 0.4, cy - 60],
+        [cx - 340 + off, cy - 560],
+      ], 14 * (1 - clamp((lt - 0.5) / 1.7, 0, 0.65)), PAL.crimson, true);
+    }
+    c.fillStyle = PAL.crimson;
+    for (const [dx, dy, r] of [[-210, -290, 14], [-110, -340, 9], [140, -190, 11], [-260, -110, 8], [190, 140, 12]]) {
+      c.beginPath(); c.arc(cx + dx * slashP, cy + dy * slashP, r, 0, TAU); c.fill();
+    }
+  }
+  c.restore();
+
+  drawChiaroscuroLight(c, st.W, st.H, { side: "left", darkness: 0.42, rimCol: "rgba(224, 59, 47, 0.30)" });
+  drawAtmosphereLayer(c, st.W, st.H, lt, { type: "embers", color: PAL.vermilion, count: 34, speed: 1.4 });
+  drawLocalizedCaptionScrim();
+  drawWoodblockBorder();
+  drawImpactFlash(clamp(1 - Math.abs(lt - 0.18) / 0.16, 0, 1) * 0.62, "rgba(224, 59, 47, 0.55)");
+}
+
+// =========================================================================
+// SHOT 2 (2.20..4.70s): FAST PATTERN-INTERRUPT CUT ("eye_strip_mid", FULL-BLEED!)
+// =========================================================================
+function shotFastHookCut(lt) {
+  const isP = st.isPortrait;
+  const cx = st.W * 0.5;
+  const p = clamp(lt / 2.50, 0, 1);
+
+  paintSky(PAL.washi, PAL.washiWarm);
+
+  c.save();
+  applyCameraShake(lt, 1.22, 0.25, 11.0);
+  drawMangaLayout(c, st.W, st.H, "eye_strip_mid", [
+    // TOP: Gleaming Claws Slashing Through Dark Steel Bulkhead
+    (box) => {
+      paintSky(PAL.sumi, PAL.crimsonDark);
+      c.fillStyle = stock.screentoneDark; c.fillRect(box.x, box.y, box.w, box.h);
+      drawMangaSpeedLines(c, box.x, box.y, box.w, box.h, -0.45, 36, "rgba(224, 59, 47, 0.32)");
+      drawAdamantiumClaws(box.x + box.w * 0.72, box.y + box.h * 1.05, -0.52, box.h * 1.25, 42, lerp(0.55, 1.0, Easing.easeOutCubic(p)));
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "embers", color: PAL.goldBright, count: 24, speed: 1.8 });
+    },
+    // MIDDLE RAZOR EYE-STRIP: Extreme Macro Bloodshot Wolverine Eyes Snapping Wide!
+    (box) => {
+      paintSky(PAL.washi, PAL.washiWarm);
+      c.fillStyle = stock.screentoneLight; c.fillRect(box.x, box.y, box.w, box.h);
+      drawLoganMacroPortrait(cx, box.y + box.h * 0.74, isP ? 2.15 : 1.45, lt, "fierce", true);
+    },
+    // BOTTOM: Cracked Weapon X Dog Tags Swinging on Steel Chain in Drifting Ash!
+    (box) => {
+      paintSky(PAL.slate, PAL.sumi);
+      c.fillStyle = stock.screentoneDark; c.fillRect(box.x, box.y, box.w, box.h);
+      const tx = box.x + box.w * 0.5;
+      const ty = box.y + box.h * 0.42;
+      const sway = sin(lt * 3.4) * 0.14;
+      c.save();
+      c.translate(tx, box.y);
+      c.rotate(sway);
+      // Beaded chain
+      c.strokeStyle = PAL.steel; c.lineWidth = 4.5; c.setLineDash([7, 7]);
+      c.beginPath(); c.moveTo(-24, 0); c.lineTo(-10, ty - box.y); c.moveTo(24, 0); c.lineTo(10, ty - box.y); c.stroke();
+      c.setLineDash([]);
+      // Sculpted notched steel dog tag ("LOGAN · W-X")
+      const tag = new Path2D(`M-78 ${ty - box.y} C-78 ${ty - box.y - 24} 78 ${ty - box.y - 24} 78 ${ty - box.y} L78 ${ty - box.y + 150} C78 ${ty - box.y + 184} -78 ${ty - box.y + 184} -78 ${ty - box.y + 150} Z`);
+      c.fillStyle = PAL.steel; c.fill(tag);
+      c.save(); c.clip(tag);
+      c.fillStyle = "rgba(18, 14, 16, 0.25)"; c.fillRect(-85, ty - box.y - 30, 85, 225);
+      c.fillStyle = stock.hatch; c.fillRect(-85, ty - box.y - 30, 85, 225);
+      c.restore();
+      c.strokeStyle = PAL.sumi; c.lineWidth = 3.0; c.stroke(tag);
+      c.fillStyle = PAL.sumi; c.font = "bold 30px Georgia, serif"; c.textAlign = "center";
+      c.fillText("LOGAN", 0, ty - box.y + 68);
+      c.fillStyle = PAL.crimson; c.font = "bold 24px Georgia, serif";
+      c.fillText("WEAPON X", 0, ty - box.y + 114);
+      c.restore();
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "ash", color: PAL.washi, count: 26, speed: 1.1 });
+    },
+  ]);
+  c.restore();
+
+  drawLocalizedCaptionScrim();
+  drawWoodblockBorder();
+  drawImpactFlash(clamp(1 - Math.abs(lt - 1.22) / 0.14, 0, 1) * 0.42, "rgba(184, 29, 36, 0.48)");
+}
+
+// =========================================================================
+// SHOT 3 (4.70..8.50s): WEAPON X CORRIDOR — MASSIVE WAIST-UP ROARING LOGAN + INSET!
+// =========================================================================
+function shotWeaponXCloseUp(lt) {
+  const isP = st.isPortrait;
+  const cx = st.W * 0.5;
+  const p = clamp(lt / 3.80, 0, 1);
+  const bulletHit = clamp((lt - 1.60) / 0.25, 0, 1);
+  const zoomPunch = 1.0 + clamp(1 - Math.abs(lt - 1.60) / 0.35, 0, 1) * 0.08;
+  const insetPop = clamp(spring(Math.max(0, lt - 1.85), { stiffness: 240, damping: 18 }), 0, 1);
+
+  c.save();
+  applyCameraShake(lt, 1.60, 0.30, 14.0);
+  c.translate(cx, st.H * 0.5); c.scale(zoomPunch, zoomPunch); c.translate(-cx, -st.H * 0.5);
+
+  drawMangaLayout(c, st.W, st.H, "inset_cutaway", [
+    () => {
+      drawPerspectiveStage(c, st.W, st.H, {
+        theme: "scifi_corridor",
+        horizonY: isP ? 1080 : 720,
+        vpX: cx + lerp(-48, 48, p),
+        skyTop: PAL.sumi,
+        skyBot: PAL.slate,
+        floorCol: PAL.sumi,
+        wallCol: PAL.sumiSoft,
+        accentCol: PAL.crimson,
+        blurPx: 4,
+        stock,
+      });
+
+      // Diegetic Facility Stamp
+      c.save();
+      c.fillStyle = PAL.sumi; c.fillRect(42, 44, 345, 48);
+      c.strokeStyle = PAL.ivory; c.lineWidth = 1.6; c.strokeRect(42, 44, 345, 48);
+      c.fillStyle = PAL.vermilion; c.beginPath(); c.arc(64, 68, 6, 0, TAU); c.fill();
+      c.fillStyle = PAL.ivory; c.font = "bold 22px Georgia, serif"; c.textBaseline = "middle";
+      c.fillText("WEAPON X · SUBJECT 10", 80, 69);
+      c.restore();
+
+      // HUGE WAIST-UP CINEMATIC LOGAN (fills 85% of vertical screen — ZERO tiny front-facing puppet!)
+      const flY = isP ? 1780 : 1140;
+      const loganRig = drawHumanoidRig(c, {
+        x: cx - (isP ? 65 : 90), y: flY, scale: isP ? 2.65 : 1.72, celT: lt,
+        pose: bulletHit > 0.1 ? "shocked_recoil" : "battle_ready",
+        expression: "grimace",
+        tunic: PAL.tankWhite, trousers: PAL.denim, boots: PAL.leather,
+        hair: PAL.hairDark, hairStyle: "winged", beard: "sideburns", beardCol: PAL.hairDark,
+        belt: PAL.leather, buckle: PAL.tarnishedBrass, tunicSplit: false,
+        scar: true, hatch: stock.hatch, wash: stock.wash, turn: 0.22, showShadow: false,
+        torsoOverlayFn: (ctx) => {
+          ctx.strokeStyle = PAL.steel; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(-12, -142); ctx.quadraticCurveTo(0, -108, 12, -142); ctx.stroke();
+          ctx.fillStyle = PAL.steel; ctx.fillRect(-5, -112, 10, 14);
+          if (bulletHit > 0.05) {
+            ctx.fillStyle = PAL.crimson;
+            ctx.beginPath(); ctx.arc(14, -84, 11 * (1 - clamp((lt - 2.1) / 1.6, 0, 0.72)), 0, TAU); ctx.fill();
+          }
+        },
+      });
+      drawAdamantiumClaws(loganRig.leftHand.x, loganRig.leftHand.y, 2.30, isP ? 210 : 145, 16, 1.0);
+      drawAdamantiumClaws(loganRig.rightHand.x, loganRig.rightHand.y, 0.78, isP ? 210 : 145, 16, 1.0);
+      if (bulletHit > 0.05 && lt < 2.2) {
+        drawBloom(loganRig.chest.x + 28, loganRig.chest.y, 260, PAL.vermilion, PAL.crimson, 0.92);
+      }
+      drawChiaroscuroLight(c, st.W, st.H, { side: "left", darkness: 0.48, rimCol: "rgba(224, 59, 47, 0.34)" });
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "embers", color: PAL.vermilion, count: 32, speed: 1.5 });
+    },
+
+    // CORNER INSET CUTAWAY: Macro Wound Knitting Back Over Gleaming Claws!
+    insetPop > 0.02 ? (box) => {
+      c.save();
+      c.globalAlpha = insetPop;
+      c.fillStyle = PAL.washi; c.fillRect(box.x, box.y, box.w, box.h);
+      c.fillStyle = stock.screentoneLight; c.fillRect(box.x, box.y, box.w, box.h);
+      drawMangaSpeedLines(c, box.x, box.y, box.w, box.h, -0.35, 24, "rgba(184, 29, 36, 0.28)");
+      const heal = clamp((lt - 1.9) / 1.8, 0, 1);
+      c.fillStyle = PAL.crimson;
+      c.beginPath(); c.ellipse(box.x + box.w * 0.5, box.y + box.h * 0.52, 98 * (1 - heal * 0.72), 24 * (1 - heal * 0.8), -0.25, 0, TAU); c.fill();
+      drawAdamantiumClaws(box.x + box.w * 0.34, box.y + box.h * 0.88, 0.45, box.h * 0.82, 22, 1.0);
+      c.restore();
+    } : null,
+  ], { borderCol: PAL.washi, borderW: 5 });
+
+  c.restore();
+  drawLocalizedCaptionScrim();
+  drawWoodblockBorder("rgba(239, 229, 208, 0.35)");
+  drawImpactFlash(clamp(1 - Math.abs(lt - 1.60) / 0.14, 0, 1) * 0.48, "rgba(224, 59, 47, 0.50)");
+}
+
+// =========================================================================
+// SHOT 4 (8.50..12.20s): VISCERAL PAIN — ERUPTING CLAWS VS. NERVE SHOCKWAVES!
+// =========================================================================
+function shotNervePainDuel(lt) {
+  const isP = st.isPortrait;
+  const pulse = 0.6 + 0.4 * sin(lt * 9.0);
+  paintSky(PAL.washi, PAL.washiWarm);
+
+  drawMangaLayout(c, st.W, st.H, "diagonal_duel", [
+    // UPPER DIAGONAL: Macro Clenched Fist with Claws Ripping Through Bloodied Knuckles
+    (box) => {
+      paintSky(PAL.washi, PAL.washiWarm);
+      c.fillStyle = stock.screentoneLight; c.fillRect(box.x, box.y, box.w, box.h);
+      drawFocusLines(box.x + box.w * 0.5, box.y + box.h * 0.55, 80, 680, 56, "rgba(184, 29, 36, 0.28)");
+      const fx = box.x + box.w * 0.5;
+      const fy = box.y + box.h * 0.72;
+      drawAdamantiumClaws(fx, fy - 42, -0.15, box.h * 0.82, 42, 1.0);
+      drawAnatomicalFist(c, { x: fx, y: fy - 32, scale: isP ? 1.32 : 0.95, angle: -0.15, skin: PAL.ivory, ink: PAL.sumi, hatch: stock.hatch, veins: true });
+      c.fillStyle = PAL.crimson;
+      for (const kx of [-44, 0, 44]) {
+        c.beginPath(); c.ellipse(fx + kx, fy - 38, 12, 6, -0.15, 0, TAU); c.fill();
+      }
+    },
+    // LOWER DIAGONAL: Screaming Chiaroscuro Logan Eyes + Crimson Pain Nerve-Bolts!
+    (box) => {
+      paintSky(PAL.sumi, PAL.crimsonDark);
+      c.fillStyle = stock.screentoneDark; c.fillRect(box.x, box.y, box.w, box.h);
+      const cx = box.x + box.w * 0.5;
+      const cy = box.y + box.h * 0.52;
+      drawBloom(cx, cy, 320, PAL.vermilion, PAL.crimson, 0.55 * pulse);
+      drawLoganMacroPortrait(cx, cy + 40, isP ? 1.72 : 1.18, lt, "fierce", true);
+      // Branching Crimson Pain Nerve-Lightning Firing Across Dark Panel
+      c.save(); c.globalAlpha = pulse;
+      for (const sx of [-1, 1]) {
+        drawGPenStroke(c, [[cx + sx * 120, cy - 60], [cx + sx * 240, cy - 110], [cx + sx * 360, cy - 45], [cx + sx * 480, cy - 125]], 5.5, PAL.vermilion, true);
+        drawGPenStroke(c, [[cx + sx * 130, cy + 50], [cx + sx * 260, cy + 120], [cx + sx * 420, cy + 75]], 4.5, PAL.crimson, true);
+      }
+      c.restore();
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "embers", color: PAL.vermilion, count: 28, speed: 1.6 });
+    },
+  ]);
+
+  drawLocalizedCaptionScrim();
+  drawWoodblockBorder();
+}
+
+// =========================================================================
+// SHOT 5 (12.20..16.80s): FULL-BLEED "vertical_diptych" — CLAWS VS. ADAMANTIUM POISONING!
+// =========================================================================
+function shotAdamantiumPoison(lt) {
+  const isP = st.isPortrait;
+  const poisonPulse = 0.60 + 0.40 * sin(lt * 5.2);
+
+  paintSky(PAL.washi, PAL.washiWarm);
+
+  drawMangaLayout(c, st.W, st.H, "vertical_diptych", [
+    (box) => {
+      paintSky(PAL.washi, PAL.washiWarm);
+      c.fillStyle = stock.screentoneLight; c.fillRect(box.x, box.y, box.w, box.h);
+      const fx = box.x + box.w * 0.52;
+      const fy = box.y + box.h * 0.72;
+      // Dramatic radial manga burst behind the clenched knuckles
+      drawFocusLines(fx, fy - 40, 70, box.h * 0.75, 42, "rgba(184, 29, 36, 0.22)");
+      // Canon-proportioned gleaming Adamantium claws (~28% panel height, not skewer-long!)
+      drawAdamantiumClaws(fx, fy - 58, -0.06, box.h * 0.29, 52, 1.0);
+      // Larger sculpted anatomical fist & forearm extending seamlessly past the bottom edge of the panel!
+      drawAnatomicalFist(c, {
+        x: fx, y: fy - 52, scale: isP ? 1.62 : 1.05, angle: -0.06,
+        skin: PAL.ivory, ink: PAL.sumi, hatch: stock.hatch, veins: true,
+      });
+      c.fillStyle = PAL.crimson;
+      for (const kx of [-52, 0, 52]) {
+        c.beginPath(); c.ellipse(fx + kx, fy - 58, 12, 6, -0.06, 0, TAU); c.fill();
+        drawGPenStroke(c, [[fx + kx, fy - 54], [fx + kx + 3, fy - 18], [fx + kx - 2, fy + 18]], 3.4, PAL.crimson, true);
+      }
+      drawChiaroscuroLight(c, st.W, st.H, { side: "left", darkness: 0.24, rimCol: "rgba(224, 59, 47, 0.14)" });
+    },
+
+    (box) => {
+      paintSky(PAL.sumi, PAL.crimsonDark);
+      c.fillStyle = stock.screentoneDark; c.fillRect(box.x, box.y, box.w, box.h);
+      const sx = box.x + box.w * 0.5;
+      const sy = box.y + box.h * 0.34;
+      drawBloom(sx, sy + 210, 360, PAL.vermilion, PAL.crimson, 0.65 * poisonPulse);
+      drawAnatomicalSkullAndRibs(c, {
+        x: sx, y: sy, scale: isP ? 1.42 : 0.96,
+        boneCol: PAL.steel, boneShadow: PAL.steelDk,
+        ink: PAL.sumi, hatch: stock.hatch,
+        toxinCol: PAL.vermilion, toxinPulse: poisonPulse,
+      });
+      // Rising crimson toxin tendrils & glowing embers filling the lower panel
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "embers", color: PAL.vermilion, count: 36, speed: 1.4 });
+    },
+  ]);
+
+  drawLocalizedCaptionScrim();
+  drawWoodblockBorder();
+}
+
+// =========================================================================
+// SHOT 6 (16.80..20.60s): FULL-BLEED "eye_strip_top" + MASSIVE WAIST-UP LOGAN IN RAIN!
+// =========================================================================
+function shotRainyCemetery(lt) {
+  const isP = st.isPortrait;
+  const cx = st.W * 0.5;
+  const p = clamp(lt / 3.80, 0, 1);
+
+  paintSky(PAL.washi, PAL.washiWarm);
+
+  drawMangaLayout(c, st.W, st.H, "eye_strip_top", [
+    (box) => {
+      paintSky(PAL.washi, PAL.washiWarm);
+      c.fillStyle = stock.screentoneLight; c.fillRect(box.x, box.y, box.w, box.h);
+      drawLoganMacroPortrait(cx, box.y + box.h * 0.68, isP ? 1.75 : 1.22, lt, "grief", true);
+    },
+
+    (box) => {
+      drawPerspectiveStage(c, st.W, st.H, {
+        theme: "ruined_battlefield",
+        horizonY: isP ? 1140 : 750,
+        vpX: cx + lerp(-38, 38, p),
+        skyTop: PAL.washiWarm,
+        skyBot: PAL.washiDeep,
+        floorCol: PAL.sumi,
+        wallCol: PAL.sumiSoft,
+        accentCol: PAL.crimson,
+        blurPx: 4,
+        stock,
+        foregroundFrame: false,
+      });
+
+      // Receding Gravestones & Crosses
+      const flY = isP ? 1165 : 770;
+      c.fillStyle = PAL.sumi;
+      for (const [gx, gh] of [[-340, 170], [-200, 120], [220, 130], [360, 185]]) {
+        c.fillRect(cx + gx - 11, flY - gh, 22, gh);
+        c.fillRect(cx + gx - 38, flY - gh * 0.72, 76, 17);
+      }
+
+      // MASSIVE WAIST-UP CINEMATIC LOGAN IN LEATHER JACKET (fills the lower panel dramatically!)
+      drawHumanoidRig(c, {
+        x: cx, y: isP ? 1980 : 1240, scale: isP ? 2.48 : 1.58, celT: lt,
+        pose: "power_stance", expression: "grief", headTilt: 0.14,
+        tunic: PAL.leather, trousers: PAL.denim, boots: PAL.sumi,
+        hair: PAL.hairDark, hairStyle: "winged", beard: "sideburns", beardCol: PAL.hairDark,
+        belt: PAL.sumi, buckle: PAL.tarnishedBrass, tunicSplit: false,
+        scar: true, hatch: stock.hatch, wash: stock.wash, turn: 0.22, showShadow: false,
+      });
+
+      drawChiaroscuroLight(c, st.W, st.H, { side: "left", darkness: 0.38, rimCol: "rgba(184, 29, 36, 0.18)" });
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "rain", color: "rgba(18, 14, 16, 0.34)", count: 54, speed: 1.4 });
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "petals", color: PAL.crimson, count: 16, speed: 1.0 });
+    },
+  ]);
+
+  drawLocalizedCaptionScrim();
+  drawWoodblockBorder();
+}
+
+// =========================================================================
+// SHOT 7 (20.60..25.90s): FULL-BLEED "triptych_cascade" — SOLDIERS, LOVERS, GRAVES!
+// =========================================================================
+function shotGenerationsTriptych(lt) {
+  const isP = st.isPortrait;
+  const cx = st.W * 0.5;
+  const p1 = clamp(spring(lt, { stiffness: 220, damping: 18 }), 0, 1);
+  const p2 = clamp(spring(Math.max(0, lt - 1.15), { stiffness: 220, damping: 18 }), 0, 1);
+  const p3 = clamp(spring(Math.max(0, lt - 2.20), { stiffness: 220, damping: 18 }), 0, 1);
+
+  paintSky(PAL.washi, PAL.washiWarm);
+
+  drawMangaLayout(c, st.W, st.H, "triptych_cascade", [
+    (box) => {
+      c.save(); c.globalAlpha = p1;
+      paintSky(PAL.crimsonDark, PAL.sumi);
+      c.fillStyle = stock.screentoneDark; c.fillRect(box.x, box.y, box.w, box.h);
+      const base = box.y + box.h - 10;
+      c.fillStyle = PAL.sumi; c.fillRect(box.x, base - 25, box.w, 60);
+      for (const [sx, sScale, alpha] of [[0.22, 1.18, 0.95], [0.50, 1.32, 0.78], [0.78, 1.12, 0.52]]) {
+        const x = box.x + box.w * sx;
+        const y = base - 10;
+        c.save(); c.translate(x, y); c.scale(sScale, sScale); c.globalAlpha = p1 * alpha;
+        c.fillStyle = PAL.sumi;
+        c.beginPath(); c.moveTo(-68, 25); c.bezierCurveTo(-60, -55, -42, -95, 0, -98); c.bezierCurveTo(42, -95, 60, -55, 68, 25); c.closePath(); c.fill();
+        c.strokeStyle = PAL.washi; c.lineWidth = 1.6; c.stroke();
+        c.strokeStyle = PAL.steelDk; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(22, -90); c.lineTo(54, -185); c.stroke();
+        const sFace = new Path2D("M-26 -124 C-26 -108 -22 -94 0 -86 C22 -94 26 -108 26 -124 Z");
+        c.fillStyle = PAL.washiWarm; c.fill(sFace);
+        c.save(); c.clip(sFace);
+        c.fillStyle = "rgba(18, 14, 16, 0.24)"; c.fillRect(-28, -126, 26, 44);
+        c.restore();
+        c.strokeStyle = PAL.sumi; c.lineWidth = 1.8; c.stroke(sFace);
+        for (const esx of [-1, 1]) {
+          c.fillStyle = PAL.ivory;
+          c.beginPath(); c.ellipse(esx * 10, -112, 5.2, 2.8, 0, 0, TAU); c.fill();
+          c.strokeStyle = PAL.sumi; c.lineWidth = 1.2; c.stroke();
+          c.fillStyle = PAL.sumi; c.beginPath(); c.arc(esx * 10, -112, 1.9, 0, TAU); c.fill();
+          c.beginPath(); c.moveTo(esx * 16, -118); c.lineTo(esx * 4, -115); c.stroke();
+        }
+        c.beginPath(); c.moveTo(0, -113); c.lineTo(-1.5, -103); c.lineTo(2, -102); c.stroke();
+        c.beginPath(); c.moveTo(-8, -96); c.quadraticCurveTo(0, -98, 8, -96); c.stroke();
+        const helm = new Path2D("M-40 -122 C-38 -168 38 -168 40 -122 L46 -117 Q0 -122 -46 -117 Z");
+        c.fillStyle = "#3A3F38"; c.fill(helm);
+        c.save(); c.clip(helm);
+        c.fillStyle = "rgba(18, 14, 16, 0.30)"; c.fillRect(-48, -172, 48, 60);
+        c.restore();
+        c.strokeStyle = PAL.washi; c.lineWidth = 1.6; c.stroke(helm);
+        c.strokeStyle = PAL.sumi; c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(-22, -118); c.quadraticCurveTo(-20, -94, 0, -87); c.quadraticCurveTo(20, -94, 22, -118); c.stroke();
+        c.restore();
+      }
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "ash", color: PAL.ivory, count: 24, speed: 1.2 });
+      c.restore();
+    },
+
+    (box) => {
+      c.save(); c.globalAlpha = p2;
+      paintSky(PAL.washi, PAL.washiWarm);
+      c.fillStyle = stock.screentoneLight; c.fillRect(box.x, box.y, box.w, box.h);
+      const cy = box.y + box.h * 0.52;
+      c.fillStyle = PAL.crimson; c.beginPath(); c.arc(cx, cy, 138, 0, TAU); c.fill();
+      drawHumanoidRig(c, {
+        x: cx - 175, y: box.y + box.h + 210, scale: isP ? 1.22 : 0.86, celT: lt,
+        pose: "power_stance", expression: "grief", lookX: 1,
+        tunic: PAL.leather, trousers: PAL.denim, boots: PAL.sumi,
+        hair: PAL.hairDark, hairStyle: "winged", beard: "sideburns", beardCol: PAL.hairDark,
+        tunicSplit: false, hatch: stock.hatch, wash: stock.wash, turn: 0.20, showShadow: false,
+      });
+      c.save();
+      c.globalAlpha = p2 * lerp(0.92, 0.32, clamp((lt - 1.15) / 2.4, 0, 1));
+      drawHumanoidRig(c, {
+        x: cx + 175, y: box.y + box.h + 218, scale: isP ? 1.14 : 0.80, celT: lt, facing: -1,
+        pose: "power_stance", expression: "grief", lookX: -1,
+        tunic: PAL.ivory, cloak: PAL.slate, trousers: PAL.slate, boots: PAL.sumi,
+        hair: PAL.hairDark, showBelt: false, tunicSplit: false, hatch: stock.hatch, wash: stock.wash, turn: -0.20, showShadow: false,
+      });
+      c.restore();
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "petals", color: PAL.crimson, count: 22, speed: 1.2 });
+      c.restore();
+    },
+
+    (box) => {
+      c.save(); c.globalAlpha = p3;
+      paintSky(PAL.slate, PAL.sumi);
+      c.fillStyle = stock.screentoneDark; c.fillRect(box.x, box.y, box.w, box.h);
+      const base = box.y + box.h - 26;
+      c.fillStyle = PAL.sumi; c.fillRect(box.x, base - 20, box.w, 60);
+      for (let i = 0; i < 9; i++) {
+        const gx = box.x + 65 + i * ((box.w - 130) / 8);
+        const gh = 135 + (i % 3) * 46;
+        c.fillStyle = PAL.washiDeep;
+        c.fillRect(gx - 10, base - gh, 20, gh);
+        c.fillRect(gx - 32, base - gh * 0.72, 64, 17);
+        c.fillStyle = "rgba(18, 14, 16, 0.30)";
+        c.fillRect(gx, base - gh, 10, gh);
+        c.strokeStyle = PAL.sumi; c.lineWidth = 2.0;
+        c.strokeRect(gx - 10, base - gh, 20, gh); c.strokeRect(gx - 32, base - gh * 0.72, 64, 17);
+      }
+      drawAtmosphereLayer(c, st.W, st.H, lt, { type: "ash", color: PAL.washi, count: 20, speed: 0.9 });
+      c.restore();
+    },
+  ]);
+
+  drawLocalizedCaptionScrim();
+  drawWoodblockBorder();
+}
+
+// =========================================================================
+// SHOT 8 (25.90..29.20s): WEAPON X HELMET SHATTERING UNDER CRIMSON X SLASH!
+// =========================================================================
+function shotWeaponXShatter(lt) {
+  const isP = st.isPortrait;
+  const hx = st.W * 0.5;
+  const hy = isP ? 760 : 470;
+  const slashP = Easing.easeOutCubic(clamp((lt - 2.40) / 0.32, 0, 1));
+  const zoom = lerp(1.0, 1.14, Easing.easeOutCubic(clamp(lt / 3.30, 0, 1)));
+
+  paintSky(PAL.sumi, PAL.crimsonDark);
+  c.fillStyle = stock.screentoneDark; c.fillRect(0, 0, st.W, st.H);
+
+  c.save();
+  applyCameraShake(lt, 2.65, 0.32, 16.0);
+  c.translate(hx, hy); c.scale(zoom, zoom); c.translate(-hx, -hy);
+
+  drawBloom(hx, hy, 380, PAL.crimson, PAL.crimsonDark, 0.72);
+  drawFocusLines(hx, hy, 180, st.H * 0.92, 64, "rgba(224, 59, 47, 0.28)");
+
+  // Trailing Weapon X laboratory cables
+  c.strokeStyle = PAL.steelDk; c.lineWidth = 7.0;
+  for (const [sx, dy, cy1] of [[-1, -36, 48], [-1, 36, 120], [1, -36, 48], [1, 36, 120]]) {
+    c.beginPath();
+    c.moveTo(hx + sx * 145, hy + dy);
+    c.bezierCurveTo(hx + sx * 270, hy + cy1, hx + sx * 350, hy - 85, hx + sx * 560, hy + 150 + dy);
+    c.stroke();
+  }
+
+  // Sculpted Giant Anatomical Weapon X Cranial VR Helmet
+  const s = isP ? 1.52 : 1.08;
+  c.save(); c.translate(hx, hy); c.scale(s, s);
+  const wxHelm = new Path2D(
+    "M0 -134 C82 -134 114 -78 106 4 C102 58 72 96 36 114 Q0 124 -36 114 C-72 96 -102 58 -106 4 C-114 -78 -82 -134 0 -134 Z"
+  );
+  c.fillStyle = PAL.sumiSoft; c.fill(wxHelm);
+  c.save(); c.clip(wxHelm);
+  c.fillStyle = "rgba(10, 8, 10, 0.42)"; c.fillRect(-120, -140, 120, 270);
+  c.fillStyle = stock.hatch; c.fillRect(-120, -140, 120, 270);
+  drawGPenStroke(c, [[0, -132], [0, -34]], 2.4, "rgba(239, 229, 208, 0.38)", true);
+  drawGPenStroke(c, [[-62, -104], [-48, -38]], 1.8, "rgba(239, 229, 208, 0.28)", true);
+  drawGPenStroke(c, [[62, -104], [48, -38]], 1.8, "rgba(239, 229, 208, 0.28)", true);
+  c.restore();
+  c.strokeStyle = PAL.washi; c.lineWidth = 2.6; c.stroke(wxHelm);
+  for (const sx of [-1, 1]) {
+    c.fillStyle = PAL.slate;
+    c.beginPath(); c.ellipse(sx * 106, -2, 16, 38, sx * -0.1, 0, TAU); c.fill();
+    c.strokeStyle = PAL.washi; c.lineWidth = 2.0; c.stroke();
+  }
+  c.fillStyle = PAL.vermilion;
+  c.beginPath();
+  c.moveTo(-86, -24); c.quadraticCurveTo(0, -40, 86, -24);
+  c.lineTo(78, 8); c.quadraticCurveTo(0, -4, -78, 8);
+  c.closePath(); c.fill();
+  c.strokeStyle = PAL.sumi; c.lineWidth = 2.4; c.stroke();
+  c.strokeStyle = "rgba(239, 229, 208, 0.58)"; c.lineWidth = 2.2;
+  for (let gx = -32; gx <= 32; gx += 16) {
+    c.beginPath(); c.moveTo(gx, 48); c.lineTo(gx * 0.85, 94); c.stroke();
+  }
+  c.restore();
+
+  // Blazing Crimson "X" Slash Ripping Across the Helmet!
+  if (slashP > 0.02) {
+    const r = 290 * slashP;
+    drawGPenStroke(c, [[hx - r, hy - r * 0.78], [hx, hy], [hx + r, hy + r * 0.78]], 14.0, PAL.vermilion, true);
+    drawGPenStroke(c, [[hx + r, hy - r * 0.78], [hx, hy], [hx - r, hy + r * 0.78]], 14.0, PAL.vermilion, true);
+  }
+  c.restore();
+
+  drawChiaroscuroLight(c, st.W, st.H, { side: "right", darkness: 0.42, rimCol: "rgba(224, 59, 47, 0.34)" });
+  drawAtmosphereLayer(c, st.W, st.H, lt, { type: "embers", color: PAL.vermilion, count: 36, speed: 1.8 });
+  drawLocalizedCaptionScrim();
+  drawWoodblockBorder("rgba(239, 229, 208, 0.35)");
+  drawImpactFlash(clamp(1 - Math.abs(lt - 2.65) / 0.16, 0, 1) * 0.56, "rgba(224, 59, 47, 0.52)");
+}
+
+// =========================================================================
+// SHOT 9 (29.20..33.40s): CLIMAX — MONUMENTAL WAIST-UP CLASSIC WOLVERINE!
+// =========================================================================
+function shotWolverineClimax(lt) {
+  const isP = st.isPortrait;
+  const cx = st.W * 0.5;
+  const cy = isP ? 880 : 540;
+  const p = clamp(lt / 4.20, 0, 1);
+  const unsheath = Easing.easeOutCubic(clamp(lt / 0.95, 0, 1));
+  const zoom = lerp(1.0, 1.12, Easing.easeOutCubic(p));
+
+  paintSky(PAL.washi, PAL.washiWarm);
+  c.fillStyle = stock.screentoneLight; c.fillRect(0, 0, st.W, st.H);
+
+  c.save();
+  c.translate(cx, cy);
+  c.rotate(0.035); // Heroic Dutch tilt!
+  c.scale(zoom, zoom);
+  c.translate(-cx, -cy);
+
+  drawFocusLines(cx, cy - 160, 140, st.H * 0.95, 72, "rgba(143, 29, 34, 0.28)");
+
+  // Monumental Waist-Up Classic Wolverine in Iconic Wide Claws-Down Lone-Survivor Stance (completely distinct from Shot 3!)
+  const wx = cx;
+  const wy = isP ? 1920 : 1190;
+  const wS = isP ? 2.88 : 1.78;
+
+  const wolvRig = drawHumanoidRig(c, {
+    x: wx, y: wy, scale: wS, celT: lt,
+    pose: "power_stance", expression: "grief", torsoLean: 0.0, headTilt: 0.14, lookY: -1,
+    leftArm:  { upper: lerp(2.02, 2.26, unsheath), lower: lerp(1.72, 1.98, unsheath), hand: "fist" },
+    rightArm: { upper: lerp(1.12, 0.88, unsheath), lower: lerp(1.42, 1.16, unsheath), hand: "fist" },
+    tunic: PAL.wolvYellow, armor: PAL.wolvYellow, trousers: PAL.wolvYellow,
+    gloves: PAL.wolvBlue, boots: PAL.wolvBlue,
+    belt: PAL.lacquerRed, buckle: PAL.sumi, tunicSplit: false,
+    hair: PAL.hairDark, hairStyle: "winged", beard: "sideburns", beardCol: PAL.hairDark,
+    scar: true, hatch: stock.hatch, showShadow: false,
+    torsoOverlayFn: (ctx) => {
+      ctx.fillStyle = PAL.wolvBlue;
+      ctx.beginPath(); ctx.ellipse(-44, -126, 20, 14, -0.3, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(44, -126, 20, 14, 0.3, 0, TAU); ctx.fill();
+      ctx.fillStyle = PAL.sumi;
+      for (const sy of [-102, -74, -46]) {
+        ctx.beginPath(); ctx.moveTo(-48, sy); ctx.lineTo(-14, sy + 12); ctx.lineTo(-46, sy + 20); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(48, sy); ctx.lineTo(14, sy + 12); ctx.lineTo(46, sy + 20); ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = PAL.lacquerRed; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(6, 4); ctx.moveTo(6, -8); ctx.lineTo(-6, 4); ctx.stroke();
+    },
+  });
+  drawAdamantiumClaws(wolvRig.leftHand.x, wolvRig.leftHand.y, 3.55, isP ? 255 : 165, 22, lerp(0.18, 1.0, unsheath));
+  drawAdamantiumClaws(wolvRig.rightHand.x, wolvRig.rightHand.y, 2.73, isP ? 255 : 165, 22, lerp(0.18, 1.0, unsheath));
+  c.restore();
+
+  drawChiaroscuroLight(c, st.W, st.H, { side: "left", darkness: 0.44, rimCol: "rgba(224, 59, 47, 0.28)" });
+  drawAtmosphereLayer(c, st.W, st.H, lt, { type: "embers", color: PAL.crimson, count: 34, speed: 1.3 });
+  drawLocalizedCaptionScrim();
+  drawWoodblockBorder();
+
+  const shut = Easing.easeInCubic(clamp((lt - 3.70) / 0.50, 0, 1));
+  if (shut > 0.01) {
+    drawTornPaperWipe(shut, PAL.sumi);
+  }
+}
+
+const SCENES = [
+  shotInstantHook,
+  shotFastHookCut,
+  shotWeaponXCloseUp,
+  shotNervePainDuel,
+  shotAdamantiumPoison,
+  shotRainyCemetery,
+  shotGenerationsTriptych,
+  shotWeaponXShatter,
+  shotWolverineClimax,
+];
+
+st.start((t) => {
+  const idx = CUTS.findIndex((seg) => t >= seg.start && t < seg.end);
+  const active = idx >= 0 ? idx : CUTS.length - 1;
+  const lt = Math.max(0, t - CUTS[active].start);
+
+  c.save();
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  SCENES[active](lt);
+
+  if (active > 0 && lt < 0.20) {
+    drawTornPaperWipe(lt / 0.20, PAL.sumi);
+  }
+
+  overlayPaperGrain();
+  st.drawCaptions(captionData, t, { theme: "taisho" });
+  c.restore();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+Title: Why the Lions Never Attacked
+Description: They sealed Daniel inside a den of hungry lions, expecting silence by morning. In Daniel 6:22, Daniel stood innocent before God—and an angel stepped into the dark to shut the lions' mouths until dawn.
+Style: rough brush
+
+Scene 1
+  Drawing:    dl-hook.js
+  Sound:      low boom at 12%, roar at 60%
+  Words:      Locked in with hungry lions.
+
+Scene 2
+  Drawing:    dl-seal.js
+  Sound:      stone crack at 25%, wall crash at 68%
+  Words:      The heavy stone sealed out the sky until dawn.
+
+Scene 3
+  Drawing:    dl-pace.js
+  Sound:      heavy step at 30%, monster growl at 70%
+  Words:      All night, shadows paced and circled around him.
+
+Scene 4
+  Drawing:    dl-steady.js
+  Sound:      cloth rustle at 40%
+  Words:      Daniel refused to panic, standing on the truth.
+
+Scene 5
+  Drawing:    dl-angel.js
+  Sound:      ring shimmer at 25%, wing beat at 58%
+  Words:      An angel stepped straight into that dark room.
+
+Scene 6
+  Drawing:    dl-shut.js
+  Sound:      ring shimmer at 30%, deep hit at 62%
+  Words:      He shut the lions' mouths because Daniel was innocent.
+
+Scene 7
+  Drawing:    dl-dawn.js
+  Sound:      stone crack at 25%, ring shimmer at 68%
+  Words:      At dawn, the stone rolled back into warm light.
+
+Scene 8
+  Drawing:    dl-peace.js
+  Sound:      ring shimmer at 45%
+  Words:      And the fiercest room in the city bowed quiet.

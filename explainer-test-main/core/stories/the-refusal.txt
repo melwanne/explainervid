@@ -1,0 +1,15 @@
+# Change the words after each colon, save, then refresh the page.
+# Lines that start with # are notes. The video ignores them.
+
+Title: The Refusal
+Style: dark ink
+
+Scene 1
+  Shot:       close-up
+  Character:  Sam
+  Background: fortress
+  Action:     raises hand to refuse
+  Mood:       serious
+  Light:      right
+  Length:     6 seconds
+  Words:      Sam could have taken the Ring.

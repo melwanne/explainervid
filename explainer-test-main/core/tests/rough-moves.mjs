@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {crash,cuts} from '../runtime/rough-moves.js';
+const L=2.7,at=u=>crash(u,L),steps=Array.from({length:10},(_,i)=>at(.03*(i+1)).head[1]-at(.03*i).head[1]);
+steps.slice(1).forEach((v,i)=>assert(v>steps[i],'the head must keep gathering speed until it hits'));
+assert(at(.3).hit&&!at(.3).fell&&at(.4).fell);
+assert(Math.abs(at(1).a+1.62)<.01&&Math.abs(at(1).head[1]-1124)<1&&at(1).settle===1,'he must end flat and still');
+for(const u of [.3,.4]) assert(Math.hypot(at(u).x-at(u-1e-5).x,at(u).y-at(u-1e-5).y)<1,'no jump at the hits');
+const seen=u=>{let r;cuts(null,{t:u*2,length:2},[[.34,(c,p,k)=>r=['a',k]],[.62,(c,p,k)=>r=['b',k]],[1,(c,p,k)=>r=['c',k]]]);return r;};
+assert.deepEqual([0,.33,.34,.62,1].map(u=>seen(u)[0]),['a','a','b','c','c']);
+assert.equal(seen(.34)[1],0);assert.equal(seen(1)[1],1);
+console.log('rough-moves: the face-first crash and the quick shots hold');

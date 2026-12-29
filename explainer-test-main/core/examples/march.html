@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="module">
+import {ExplainerStage} from '../runtime/stage.js';
+import {drawAshlar,drawMarchSkyline} from '../environments/march.js';
+const st=new ExplainerStage({id:'march',title:'Border March',duration:5,stableCanvas:true,fps:30});
+st.start(t=>{const {W,H,ctx:c}=st;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#381c2c');g.addColorStop(.7,'#ffa450');g.addColorStop(1,'#170e21');c.fillStyle=g;c.fillRect(0,0,W,H);
+drawMarchSkyline(c,{x:W/2,y:H*.81,t,village:t<2.5,scale:H/1500,pan:110*Math.sin(t*2)});
+for(let i=-3;i<=3;i++)drawAshlar(c,{x:W/2+i*480,y:H*.87+(i===0?80*Math.sin(t*2):0)});
+});</script></body>

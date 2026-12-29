@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Iron gate · breach study</title>
+<body style="margin:0;background:#120f18"><script type="module">
+import {ExplainerStage} from '../runtime/stage.js';
+import {drawBastion} from '../runtime/taisho-bastion.js';
+import {smoothstep} from '../runtime/motion.js';
+import {drawIronGate} from '../environments/iron-gate.js';
+const st=new ExplainerStage({id:'iron-gate',title:document.title,duration:5,fps:30,stableCanvas:true});
+st.start(t=>{
+  const {ctx,W,H,safe}=st;
+  const y=H*.68;
+  drawBastion(ctx,{W,H,t,floor:y,impact:2,pan:t*31});
+  drawIronGate(ctx,{x:W/2,y,scale:Math.min(safe.w/810,H/830),breach:smoothstep(2,3,t)});
+});
+</script>

@@ -1,0 +1,17 @@
+# One rough layout per scene. Numbers are percentages of the picture: x from the left, y from the top.
+# Shot: camera, size of the subject, where it sits, the main line.
+# Shapes are stacked in order, back to front. A tone may follow: white, light, mid, dark, black.
+#   ground top | hill left-height right-height | figure x top bottom | crowd from-x to-x feet count height
+#   face x y size | ring x y size count | tree x top bottom | disc x y size | box x y width height
+#   stroke x y to-x to-y thickness | tilt degrees
+# The caption covers y 69 to 76, so keep eyes, mouths and gripping hands out of it.
+
+Scene 1: Sam saved the quest at its end.
+  Shot: low, fills, centre, upright
+  ground 82
+  figure 50 6 98
+
+Scene 2: Frodo had no strength left to climb the mountain.
+  Shot: eye level, tiny, left, rising
+  hill 78 20 mid
+  figure 22 58 68

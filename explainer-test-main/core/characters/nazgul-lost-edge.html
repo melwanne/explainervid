@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Nazg&#251;l | lost-edge test</title>
+<body style="margin:0;background:#181523"><script type="module">
+import {ExplainerStage} from '/core/runtime/stage.js';
+import {createNazgulCast} from './nazgul.js';
+import {drawNazgulLostEdge,drawCarvedWood} from './nazgul-lost-edge.js';
+import {LOST} from '/core/runtime/taisho-lost-edge.js';
+import {drawPrintGrain} from '/core/runtime/taisho-print.js';
+
+// Current design beside the new look, or the new look alone with ?solo=1.
+const solo=new URLSearchParams(location.search).has('solo');
+const st=new ExplainerStage({id:'nazgul-lost-edge',title:document.title,duration:4,fps:30,stableCanvas:true});
+const {ringwraith}=createNazgulCast();
+st.start(t=>{
+  const {ctx:c,W,H}=st,tall=st.isPortrait,u=Math.sin(t*Math.PI/2);
+  const box=(x,y,w,h,draw)=>{c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);draw(w,h);c.restore();};
+  const fresh=(w,h)=>{
+    c.fillStyle=LOST.dark;c.fillRect(0,0,w,h);
+    const k=Math.min(w/1080,h/1350);c.translate((w-1080*k)/2,h-1350*k);c.scale(k,k);
+    drawCarvedWood(c,{t});drawNazgulLostEdge(c,{t,reach:.5+.5*Math.sin(t*Math.PI/2)});
+  };
+  if(solo) box(0,0,W,H,fresh);
+  else{
+    const [w,h]=tall?[W,H/2]:[W/2,H];
+    box(0,0,w,h,()=>{
+      const g=c.createRadialGradient(w/2,h*.45,0,w/2,h*.45,Math.max(w,h)*.6);g.addColorStop(0,'#99877e');g.addColorStop(.47,'#49454b');g.addColorStop(1,'#100f16');
+      c.fillStyle=g;c.fillRect(0,0,w,h);const k=h/330;ringwraith.draw(c,{x:w/2,y:h*.47+590*k,scale:k,tilt:u*.1,wind:u*.04});
+    });
+    box(tall?0:w,tall?h:0,w,h,fresh);
+  }
+  drawPrintGrain(c,{W,H,strength:.6});
+});
+</script>

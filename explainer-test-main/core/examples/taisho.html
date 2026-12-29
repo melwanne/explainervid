@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taisho · Scene studies</title>
+<style>
+  body{background:#101d25;color:#fff1ce;font:1.05rem/1.6 system-ui;max-width:62rem;margin:auto;padding:5vw}
+  article{border-top:1px solid #48616a;padding:1rem 0 2rem} h2{margin:0}
+  a{color:#ffc075;display:inline-block;padding:.5rem 1.3rem .5rem 0} code{color:#add7d5}
+</style>
+<h1>Taisho · Scene studies</h1>
+<p>Silent Canvas examples. Choose a framing to open a study. Each file contains the full scene code.</p>
+<main></main>
+<script type="module">
+const main = document.querySelector('main');
+try {
+  const response = await fetch('../../docs/taisho-capabilities.json');
+  if (!response.ok) throw Error(response.status);
+  const {examples} = await response.json();
+  for (const {title,path,beats} of examples) {
+    const card = document.createElement('article');
+    for (const [tag,value] of [['h2',title],['p',beats],['code',path]]) {
+      const node = document.createElement(tag);
+      node.textContent = value;
+      card.append(node);
+    }
+    card.append(document.createElement('br'));
+    for (const aspect of ['9:16','16:9']) {
+      const link = document.createElement('a');
+      link.href = `/${path}?aspect=${aspect}`;
+      link.textContent = `Play ${aspect}`;
+      card.append(link);
+    }
+    main.append(card);
+  }
+} catch (error) {
+  main.textContent = `Cannot load the gallery (${error.message}). Run npm run serve at the repository root and open /core/examples/taisho.html.`;
+}
+</script>

@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Story</title>
+<body style="margin:0;background:#130f19">
+<script type="module">
+import {openStory} from '../runtime/story-page.js';
+// Add ?story=/path/to/file.txt to play another story from this project.
+await openStory(new URLSearchParams(location.search).get('story')??'/core/stories/the-refusal.txt');
+</script>

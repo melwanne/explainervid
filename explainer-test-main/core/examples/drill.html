@@ -1,0 +1,83 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The drill · two couriers at sunrise</title>
+<body style="margin:0;background:#192030">
+<script type="module">
+import { ExplainerStage } from '../runtime/stage.js';
+import { createCast, drawActor, createSpeechTrack, drawContourHatch } from '../runtime/taisho-rig.js';
+import { smoothstep } from '../runtime/motion.js';
+
+const st = new ExplainerStage({id:'drill', title:'The drill', duration:6, fps:30, stableCanvas:true});
+const cast = createCast({
+  runner:{role:'Courier', purpose:'Arrive and rehearse a block', tunic:'#277577', hair:'#241d2c', build:'lean', anatomy:{jawWidth:0.85}},
+  coach:{role:'Senior courier', purpose:'Call the drill and demonstrate a strike', tunic:'#a43d2d', skin:'#b57751', hair:'#564039', hairStyle:'victory_rolls', anatomy:{jawWidth:1.18}}
+});
+// Silent dialogue study. Swap these word timings for each speaker's own alignment.
+const warning = createSpeechTrack([{start:2.1,end:2.55,text:'Guard'}, {start:2.56,end:2.9,text:'up'}]);
+const reply = createSpeechTrack([{start:3.12,end:3.74,text:'Ready'}]);
+
+function yard(c, W, H, floor, drift) {
+  const sky = c.createLinearGradient(0,0,0,floor);
+  sky.addColorStop(0,'#943f46'); sky.addColorStop(1,'#ffdc92');
+  c.fillStyle=sky; c.fillRect(0,0,W,H);
+  c.fillStyle='#fff3bf'; c.beginPath(); c.arc(W*.49-drift*.12,H*.3,H*.17,0,Math.PI*2); c.fill();
+  for (let layer=0;layer<3;layer++) {
+    c.fillStyle=['#91464a','#543345','#222337'][layer];
+    c.beginPath(); c.moveTo(0,floor);
+    for (let x=0;x<W+10;x+=10) {
+      const u=(x+drift*(.3+layer*.3))/H;
+      c.lineTo(x,H*(.49+layer*.125+.08*Math.sin(u*10+layer)+.02*Math.cos(37*u)));
+    }
+    c.lineTo(W,floor); c.fill();
+  }
+  c.fillStyle='#171a2a'; c.fillRect(0,floor,W,H);
+  c.fillStyle='#edaf67'; c.fillRect(0,floor,W,6);
+  drawContourHatch(c,0,floor+8,W,floor+8,90,{color:'#865454',len:32});
+}
+
+st.start(t=>{
+  const {ctx:c,W,H,safe}=st;
+  const floor=safe.bottom-safe.h*.06, mid=W/2;
+  const k=Math.min(safe.w/480,safe.h/480);
+  // Two slow steps, then four quicker ones. Camera tracks the runner partway.
+  const steps=Math.min(6,t<1 ? t*2 : 2+(t-1)*4);
+  const drift=steps*32*k;
+  c.save();
+  yard(c,W,H,floor,drift);
+  if (t<2) {
+    const x=mid+(steps-3)*23*k, swing=Math.cos(steps*Math.PI);
+    const lift=Math.sin(Math.PI*(steps%1));
+    const pt=(dx,h)=>({x:x+k*dx,y:floor-k*h});
+    function foot(side) {
+      const phase=(steps+(side<0?1:0))%2;
+      // Stance cancels the root's 55 units/step. Swing returns the sole forward.
+      const u=Math.max(0,phase-1);
+      return pt(21*side+55*(.5-phase+2*smoothstep(0,1,u)),(t<1?24:43)*Math.sin(Math.PI*u));
+    }
+    drawActor(c,cast.runner,{t,x,y:floor+k*(8+6*lift),scale:k,pose:'walking',turn:.25,
+      weight:.36*swing, grips:{left:.5,right:.5},targets:{leftFoot:foot(-1),rightFoot:foot(1),
+        rightHand:pt(74-37*swing,236+26*lift),leftHand:pt(-28+38*swing,227)}});
+  } else if (t<4) {
+    const scale=Math.min(safe.w/298,safe.h/245);
+    for (const side of [1,-1]) {
+      const speaking=side===1 ? t>=3 : t<3;
+      drawActor(c,side===1?cast.runner:cast.coach,{shot:'portrait',t,scale,
+        x:mid-side*scale*73,y:H*.46+scale*3*Math.sin(7*t),facing:side,
+        turn:.26,gazeX:.76,headTilt:speaking?-.05:.07,speech:side===1?reply:warning,
+        acting:{blinks:[side===1?2.68:3.36],brow:speaking ? .8 : .18},light:{angle:-.45,strength:.24}});
+    }
+  } else {
+    const strike=smoothstep(4.42,4.86,t)-smoothstep(5.08,5.74,t);
+    const guard=smoothstep(4.14,4.78,t)-smoothstep(5.12,5.95,t);
+    for (const side of [1,-1]) {
+      const p=side===1?guard:strike, x=mid-side*124*k;
+      const pt=(dx,h)=>({x:x+side*k*dx,y:floor-h*k});
+      drawActor(c,side===1?cast.runner:cast.coach,{t,x,y:floor,scale:k,facing:side,
+        weight:.66*p,turn:.22,gazeX:.65,grips:{left:.8,right:side===1?.12:1},
+        targets:{leftFoot:pt(-39,0),rightFoot:pt(44,0),leftHand:pt(-12,268),
+          rightHand:pt(69+46*p,230+76*p)}});
+    }
+  }
+  c.restore();
+});
+</script>

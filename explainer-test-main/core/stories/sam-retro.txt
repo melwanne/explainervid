@@ -1,0 +1,14 @@
+# Sam's choice, in the retro print style.
+# In the book he carries the Ring for a while at the edge of Mordor, then gives it back.
+
+Title: Sam's Choice
+Style: retro print
+
+Scene 1
+  Shot:       close-up
+  Character:  Sam
+  Background: dark tower
+  Action:     raises hand to refuse
+  Mood:       serious
+  Length:     6 seconds
+  Words:      Sam could have kept the Ring.

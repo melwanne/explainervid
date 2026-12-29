@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>Places in ink | before and after</title>
+<body style="margin:0;background:#181523"><script type="module">
+import {ExplainerStage} from '/core/runtime/stage.js';
+import {drawInkPlace} from '/core/runtime/taisho-ink-places.js';
+import {drawPrintBackdrop,drawPrintForeground,drawPrintGrain} from '/core/runtime/taisho-print.js';
+import {createPrintPerson} from '/core/runtime/taisho-story.js';
+
+// ?place=village shows before and after. &empty=1 leaves the person out, &who=Sam picks another, &only=after fills the frame.
+const q=new URLSearchParams(location.search),place=q.get('place')||'village',only=q.get('only'),who=q.has('empty')?null:createPrintPerson({name:q.get('who')||'Frodo',action:'stays still',length:4});
+const st=new ExplainerStage({id:'ink-places',title:document.title,duration:4,fps:30,stableCanvas:true});
+st.start(t=>{
+  const {ctx:c,W,H}=st,all=only?[only]:['before','after'],side=W>H,w=side?W/all.length:W,h=side?H:H/all.length;
+  all.forEach((kind,i)=>{
+    // Each half shows the middle of a full 9:16 or 16:9 frame
+    const x=side?i*w:0,y=side?0:i*h,fw=side&&only?1920:1080,fh=side&&only?1080:only?1920:side?1215:960,k=Math.max(w/fw,h/fh);
+    c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x+(w-fw*k)/2,y);c.scale(k,k);
+    (kind==='after'?drawInkPlace:drawPrintBackdrop)(c,place,{W:fw,H:fh,t});
+    if(who){const s=fh>1500?1:.62;c.save();c.translate(fw/2-540*s,fh-1920*s+(fh>1500?0:60));c.scale(s,s);who.draw(c,t,{});c.restore();}
+    drawPrintForeground(c,place,{W:fw,H:fh,t});c.restore();
+    if(!only) st.drawText(kind==='after'?'After':'Before',x+20,y+40,{align:'left',size:30,color:'#fff6e2'});
+  });
+  drawPrintGrain(c,{W,H,strength:.6});
+});
+</script>

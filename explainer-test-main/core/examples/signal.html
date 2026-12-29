@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The Signal · camera and lighting study</title>
+<body style="margin:0;background:#081321">
+<script type="module">
+import { ExplainerStage } from '../runtime/stage.js';
+import { createCueTrack } from '../runtime/motion.js';
+import { createTaishoCompositor, drawLightShaft } from '../runtime/taisho-cinema.js';
+import { drawSculptedBust, drawHumanoidRig, createSpeechTrack } from '../runtime/taisho-rig.js';
+
+const stage = new ExplainerStage({id:'signal', title:'The Signal', duration:6, fps:30, stableCanvas:true,
+  events:[{t:0.05,sfx:'stamp'}, {t:2,sfx:'whoosh'}, {t:4,sfx:'shutter'}]});
+const camera = createCueTrack([
+  {t:0, zoom:1.34, rotate:-0.05, anchorX:0.52, anchorY:0.44},
+  {t:0.22, zoom:1.51, rotate:0.01, anchorX:0.51, anchorY:0.43},
+  {t:1.99, zoom:1.68, rotate:0.04, anchorX:0.43, anchorY:0.4},
+  {t:2, cut:true, zoom:0.82, rotate:-0.04, anchorX:0.32, anchorY:0.37},
+  {t:3.99, zoom:1.02, rotate:0, anchorX:0.42, anchorY:0.42},
+  {t:4, cut:true, zoom:2.3, rotate:0.03, anchorX:0.5, anchorY:0.51},
+  {t:6, zoom:1.77, rotate:0, anchorX:0.52, anchorY:0.46},
+]);
+// Eyes lead the head; the brow tightens as the beam crosses the lookout.
+const pose = createCueTrack([
+  {t:0, turn:-0.28, gazeX:-0.8, headTilt:0.09, brow:0, squint:0},
+  {t:1.1, turn:-0.22, gazeX:-0.7, headTilt:0.04, brow:0, squint:0},
+  {t:1.27, turn:-0.19, gazeX:0.92, headTilt:0.03, brow:0.95, squint:0},
+  {t:1.88, turn:0.36, gazeX:0.7, headTilt:-0.12, brow:0.52, squint:0},
+  {t:3.5, turn:0.28, gazeX:0.55, headTilt:-0.05, brow:-0.4, squint:0.43},
+  {t:4.32, turn:0.04, gazeX:-0.5, headTilt:0.04, brow:0.38, squint:0},
+  {t:6, turn:-0.21, gazeX:-0.72, headTilt:0.08, brow:-0.25, squint:0.2},
+]);
+const composite = createTaishoCompositor(stage);
+const speech = createSpeechTrack([{start:4.52,end:4.92,text:'Come'}, {start:5.02,end:5.58,text:'home'}]);
+const dynamics = {wind:0.62, drive:t=>pose(t).turn, gusts:[0.08,1.32,2.65,4.1]};
+const anatomy = {jawWidth:0.82,chinLength:1.05,eyeSpacing:0.94,noseLength:1.08};
+const st = stage;
+function sceneAt(t) {
+  const { W, H, safe } = st;
+  const move = camera(t), face = pose(t);
+  if (!st.isPortrait && t>=4) {
+    move.zoom *= 0.75;
+    move.anchorY = 0.32;
+  }
+  const scale = Math.min(safe.w/148, safe.h/156);
+  const x = W/2, y = H/2 + 30*scale;
+  const focus = {x:x + scale*(10*face.turn*Math.cos(face.headTilt) + 30*Math.sin(face.headTilt)),
+    y:y + 2.8*Math.sin(t*2.1+x*0.01) + scale*(10*face.turn*Math.sin(face.headTilt)-30*Math.cos(face.headTilt))};
+  if (st.isPortrait) move.anchorX = 0.5 + (move.anchorX-0.5)*0.64;
+  const angle = -1.52 - 1.18*Math.cos(t*1.25);
+  const beam = {x:x+Math.cos(angle)*W*0.41, y:H*0.5+Math.sin(angle)*H*0.43};
+  const wide = t>=2 && t<4;
+  if (wide) {
+    focus.x = x; focus.y = H/2;
+    move.anchorY = 0.52;
+  }
+  const skyPlane = c => {
+    const sky = c.createRadialGradient(beam.x,beam.y,8,beam.x,beam.y,W*0.78);
+    for (const [p,color] of [[0,'#fff7cd'],[0.13,'#e88947'],[0.4,'#326077'],[1,'#081323']]) sky.addColorStop(p,color);
+    c.fillStyle = sky; c.fillRect(-W,-H,3*W,3*H);
+    c.translate(beam.x,beam.y);
+    c.strokeStyle = '#ffedb877'; c.lineWidth = 4;
+    for (const r of [0.105,0.122,0.24]) {
+      c.beginPath(); c.arc(0,0,W*r,0,Math.PI*2); c.stroke();
+    }
+    drawLightShaft(c,{x:0,y:0,angle:Math.atan2(H/2-beam.y,x-beam.x),length:W*1.6,width:W*0.75});
+  };
+  const actor = c => {
+    if (wide) {
+      const k = Math.min(safe.w/380,safe.h/440), floor = H/2+200*k;
+      const reach = Math.sin((t-2)*Math.PI/2);
+      c.fillStyle='#131623'; c.fillRect(-W,floor,3*W,H);
+      const joints = drawHumanoidRig(c,{x,y:floor,scale:k,celT:t,cloak:'#992d39',dynamics,
+        hair:'#191a29',skin:'#c98662',tunic:'#235066',turn:face.turn,headTilt:face.headTilt,
+        targets:{rightHand:{x:x+k*(112+32*reach),y:floor-k*(248+110*reach)},
+          leftFoot:{x:x-46*k,y:floor},rightFoot:{x:x+42*k,y:floor}}});
+      const hand = joints.rightHand;
+      const glow = c.createRadialGradient(hand.x,hand.y,6*k,hand.x,hand.y,78*k);
+      glow.addColorStop(0,'#fffad4'); glow.addColorStop(0.2,'#ffae56'); glow.addColorStop(1,'#ffae5600');
+      c.fillStyle=glow; c.fillRect(hand.x-80*k,hand.y-80*k,160*k,160*k);
+      return;
+    }
+    drawSculptedBust(c, {
+    x,y,t,scale, ...face, expression:'serious', skin:'#c98662', hair:'#191a29', hairHi:'#413245',
+    eyeCol:'#36acaa', outfitCol:'#235066', accentCol:'#251a2c',
+    acting:{...face, blinks:[0.86,3.72,5.47]}, light:{angle, strength:0.8}, anatomy,dynamics,speech,
+    engraving:{strength:0.52, seed:7},
+    });
+  };
+  const rain = c => {
+    c.strokeStyle='#bceaff61'; c.lineWidth=2; c.beginPath();
+    for (let i=0;i<180;i++) {
+      const px = (i*293 % (2*W))-W/2, py = (i*421+t*1150)%(2*H)-H/2;
+      c.moveTo(px,py); c.lineTo(px-12,py+42);
+    }
+    c.stroke();
+  };
+  return {subject:focus,camera:move,focus:wide ? 0.34+0.66*Math.min(1,(t-2)*2) : 1,
+    aperture:9,planes:[{depth:0.34,draw:skyPlane,bloom:0.14},{depth:1,draw:actor},{depth:1.22,draw:rain}]};
+}
+stage.start(t => {
+  composite(t,sceneAt,{samples:t<0.25 ? 2 : 1,shotStart:t>=4 ? 4 : t>=2 ? 2 : 0});
+});
+</script>

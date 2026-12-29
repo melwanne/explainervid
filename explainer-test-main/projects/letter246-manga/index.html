@@ -1,0 +1,201 @@
+<!doctype html><meta charset="utf-8"><title>Could one kinder word have saved Gollum?</title>
+<body style="margin:0;background:#11121c"><script type="module">
+import {ExplainerStage} from '../../core/runtime/stage.js';
+import {smoothstep as ease} from '../../core/runtime/motion.js';
+import {drawSleevedHand} from '../../core/characters/lotr.js';
+import {shape,oval,halo,place,arm,bind,drawOneRing,drawFlameTongue,drawVolcanicCavern,drawGollumHead,drawFrodoBust} from './ink.js';
+import {drawMangaLayout,drawMangaSliceTransition,drawActor,createSpeechTrack,eyelidClosure} from '../../core/runtime/taisho-rig.js';
+import {drawSamWardrobe} from '../../core/characters/lotr.js';
+import {cast,paper,drawWashiSweep} from './ink.js';
+import timing from './timing.js';
+const st=new ExplainerStage({id:'letter246-manga',title:'One kinder word',duration:timing.duration,stableCanvas:true,fps:30});
+const c=st.ctx,ink='#10101a',gold='#ffca74',sin=Math.sin,cos=Math.cos;
+function letter(t){
+ const u=ease(16.8,17.42,t);
+ place(c,0,-86+300*(1-u),.95+.062*(t-16.8),-.12+.03*(t-17),()=>{
+ shape(c,'M-188 -192L186 -189L190 185L-190 189Z','#f4dfac');
+ for(let i=0;i<340;i++)oval(c,180*sin(i*88),184*cos(i*412),2,.45,'#6e471b44');
+ c.fillStyle='#361e23';c.textAlign='center';c.font='bold 40px Georgia';c.fillText('LETTER 246',0,-101);c.font='bold 17px Georgia';c.fillText('SEPTEMBER 1963',0,-66);
+ for(let j=0;j<9;j++){let d=`M-143 ${-30+j*19}`;for(let i=0;i<Math.min(35,(t-17.12)*133-j*35);i++)d+=`q${3*cos(i)} ${12*sin(i*784+j)-6} 8 0`;shape(c,d,null,'#5d402d',1.5)}
+ oval(c,113,115,43,44,'#80271e');oval(c,113,115,36,36,'#ae3521');c.fillStyle='#ffb862';c.font='italic 30px Georgia';c.fillText('JRRT',113,124);
+ });
+}
+function touch(t){
+ const u=ease(4.72,6.79,t),z=ease(5.83,6.98,t);
+ place(c,-19*z,-36*z,1+.21*z,0,()=>{
+ hobbit(c,'frodo',t,126,-114,1.57,.24,'tender',-.2,1);
+ smeagol(c,t,-144+42*u,-146+34*u,1.61,.15+.12*u,1,.86);
+ shape(c,'M-2 390L16 68C11 -41 147 -45 148 83L240 410Z','#625040');
+ shape(c,'M23 83Q35 -24 119 9M28 83L90 147M34 89L60 156',null,'#b89661',3);
+ shape(c,`M${-188+42*u} ${-32+32*u} Q-205 48 -155 76`,null,ink,52);
+ shape(c,`M${-188+42*u} ${-32+32*u} Q-205 48 -155 76`,null,'#787e69',47);
+ arm(c,-155,76,-112+113*u,41-68*u,3.65,.07+.14*u,[.16,.16,.23,.38,.47].map((v,i)=>v+.46*(1-u)+.05*sin(t*4+i)),false,t);
+ halo(c,78,-10,78,'#ffd08555');
+ });
+}
+function leap(t,A){
+ const launch=ease(34.43,34.81,t),fall=Math.pow(ease(34.71,35.57,t),1.48),bend=ease(33.8,34.38,t)-launch;
+ const x=-92+launch*127+fall*25,y=63-launch*69+fall*409;
+ shape(c,`M${-A} 61L-191 52L-152 62L-59 56L-38 79L-75 98L-111 166L-91 194L-168 470H${-A}Z`,'#281b25');
+ shape(c,'M-180 62L-67 62L-44 78L-81 97L-114 163',null,'#ef8946',4);
+ place(c,x,y,.87-.31*fall,launch*.36+fall*.48,()=>{
+ const hip=-121+38*bend;
+ for(const s of [-1,1]){
+ const fx=26*s-launch*33,fy=-7-Math.max(0,s)*launch*36;
+ const d=`M${s*16} ${hip}L${s*18+31*bend+19*launch} ${hip*.46}L${fx} ${fy}`;
+ c.save();c.lineJoin='round';shape(c,d,null,ink,24);shape(c,d,null,'#818570',19);oval(c,fx+6,fy,21,7,'#848b76');c.restore();}
+ place(c,0,hip,1,.08+ .26*bend,()=>{
+ shape(c,'M-24 -108Q-56 -106 -31 8L33 8Q52 -105 24 -108Z','#727766');
+ for(let j=0;j<4;j++)shape(c,`M-32 ${-68+j*14}q32 13 64 0`,null,'#44483c');
+ shape(c,'M-35 -9H35L42 34L18 22L3 40L-12 25L-44 32Z','#362821');
+ for(const s of [-1,1])arm(c,31*s,-91,s*(56+57*launch)-24*bend,-23-launch*94,1.35,s<0?2.1+launch:1.1-launch,.35,s>0,t);
+ smeagol(c,t,4,-129,.61,.12,.85,.91,true);
+ });});
+ halo(c,96,120,430,'#ffad4033');
+ if(fall>0){c.save();c.globalAlpha=fall;halo(c,98,130,535,'#ffe59c');c.restore()}
+}
+bind(c);
+const speech=createSpeechTrack([{start:10.95,end:11.45,text:'What'},{start:11.5,end:12.5,text:'sneaking'},{start:13.58,end:14.46,text:'sorry'}]);
+const flick=t=>.82+.09*sin(t*7.3)+.05*sin(t*13.7)+.04*cos(t*23.9);
+function hobbit(c,id,t,x,y,k,tilt,expression,gaze,squint=0){
+ const sam=id==='sam', glow=flick(t);
+ const pose={shot:'portrait',x,y,scale:k,t,bodyH:650,headTilt:tilt+.021*sin(3*t),turn:gaze*.27,gazeX:gaze,gazeY:.35,expression,
+  acting:{squint,brow:expression==='agonized'?.86:.28,blinks:[9.27,13.32,20.9,27.7]},light:{angle:-.9+.4*sin(2*t),strength:.12+.13*glow},rimCol:`rgba(255,185,65,${glow})`};
+ if(!sam){drawFrodoBust(pose);return}
+ const a=drawActor(c,cast.sam,{...pose,speech});drawSamWardrobe(c,a,k);
+ place(c,x,a.head.y+84*k,k,0,()=>shape(c,'M44 -10L98 48L100 178',null,`rgba(255,172,73,${glow})`,1.5));
+}
+function smeagol(c,t,x,y,k,angle,gaze,soft=0,head=false,eyes=false){
+ place(c,x,y+sin(3*t)*k*1.3,k,angle+.017*sin(t*3),()=>{
+ if(head){c.beginPath();c.rect(-64,-95,128,173);c.clip()}
+ drawGollumHead(0,28,1,{t,gaze,soft,breath:sin(t*4),blink:eyelidClosure(t,[1.47,5.14,11.72,15.68,20.1,24.43,26.03,29.89]),eyeFocus:eyes});
+ if(!eyes){shape(c,'M6 -74Q52 -74 46 -16L52 10',null,`rgba(255,166,60,${flick(t)*.8})`,.95);
+ if(soft>.25){c.save();c.globalAlpha=soft;oval(c,26,8+soft*6,1.55,2.75,'#eeeecc');c.restore()}}
+ });
+}
+const hFlames=t=>t<27.05||t>=32.92;
+function background(t,A,B,hot=false){
+ const light=flick(t),mx=29*sin(t*.55);
+ drawVolcanicCavern(-A-40+mx*.23,-B-12,2*A+80,2*B+24,t,{heat:hot?light*.86:.12,showCracks:hot});
+ halo(c,mx,hot?42:-88,B*.99,hot?'#a51c1591':'#770d0d96');
+ if(hot && hFlames(t)){for(let j=-4;j<=4;j++)drawFlameTongue(j*99+15*sin(j+t),B*.83,152+30*cos(j),B*(.79+.24*sin(2.1*t+j*2.8)),t,j+9,.88)}
+ else for(let j=0;j<30;j++){
+ const y=((j*41+t*2)%(2*B+166))-B-103;
+ shape(c,`M${-A} ${y}l${A*(1.3+.6*sin(j*9+t*.27))} ${A*.25}`,null,'#ef97441a',.65)}
+}
+function plate(t,A,B,layout,shots,delays=[]){
+ c.save();c.translate(-A,-B);c.fillStyle='#040204';c.fillRect(0,0,2*A,2*B);
+ drawMangaLayout(c,A*2,B*2,layout,shots.map((fn,i)=>box=>{
+   const {w,h,x,y}=box;c.save();c.translate(x+w/2,y+h/2);background(t,w/2,h/2,t>23);
+   fn(w,h);
+   const start=delays[i];
+   if(start && t<start+.24){c.fillStyle='#090406b5';c.fillRect(-w/2,-h/2,w*(1-ease(start,start+.24,t)),h)}
+   c.restore();
+ }),{margin:10,gutter:9,bottom:1.81*B,borderW:3,insetRect:{x:2*A-225,y:25,w:208,h:161},borderCol:'#060304'});c.restore();
+}
+function fireColumn(t,h){
+ const d=h*.51;
+ for(const [w,col] of [[27,'#b73116'],[10,'#ff8726'],[4,'#fff6bd']])shape(c,`M-20 ${d} Q-33 113 -7 0 T5 ${-d*.77}`,null,col,w*flick(t));
+ drawFlameTongue(0,h*.16,128,h*.52,t,1,.97);halo(c,0,0,176,'#ff4c153f');
+}
+function confrontation(t,u){
+ const accuse=ease(10.92,11.4,t)-u;
+ smeagol(c,t,-120-24*accuse,-130+47*u,1.62,-.09+.26*u,.93-1.83*u,.2);
+ hobbit(c,'sam',t,111-13*accuse,-96+18*u,1.69,-.19+.34*u,u>.45?'agonized':'serious',-.98+.44*u);
+ shape(c,'M189 -12Q302 -17 288 163Q271 234 179 179L164 97Z','#3b4634');
+ drawSleevedHand(c,97-71*accuse,64-50*accuse,224,140,'#344438','#cbb088',4,Math.PI-.33+.58*accuse,-1,[.2,.02,1.08,1.12,1.16].map((v,i)=>.19+(v-.19)*accuse+.035*sin(5*t+i)),'#dfad8a');
+}
+function ringHand(t,u){
+ const x=-99+49*u,y=93-85*u,a=-.42-.28*u;
+ c.save();c.lineCap='round';
+ const upper='M-143 109Q-218 108 -204 214';
+ shape(c,upper,null,ink,88);shape(c,upper,null,'#787e69',80);c.restore();
+ arm(c,-204,214,x,y,6.25,a,[.14,.16,.08,.19,.24].map((n,i)=>n+.61*ease(.1+i*.08,1,u)),true,t);
+ const rx=x+6.25*(13*cos(a)+3*sin(a)),ry=y+6.25*(13*sin(a)-3*cos(a));
+ c.save();c.globalCompositeOperation='screen';c.globalAlpha=.61*flick(t);halo(c,rx,ry,202,'#ff9918ba');c.restore();
+}
+function scene(t,A,B){
+ const p=(a,b)=>ease(a,b,t),P=st.isPortrait;
+ const camera=(x,y,z,a,draw)=>place(c,x,y,z,a,draw);
+ // The same hand is evidence of a threat, then of tenderness.
+ const memory=(w,h)=>camera(-42,76,Math.min(w/283,h/128),0,()=>touch(6.83));
+ const eyes=(w,h)=>smeagol(c,t,-9,0,Math.min(w/89,h/33),0,.85-1.6*p(15.1,15.6),.64,false,true);
+ if(t<2.57){
+   const u=p(0,.32),v=p(.35,2.5);
+   plate(t,A,B,'diagonal_duel',[
+    (w,h)=>smeagol(c,t,-12+19*v,-24,h/212*(.9+.12*u),-.06+.11*v,1-1.8*p(.47,.77),v),
+    (w,h)=>camera(0,-h*.13,.96,.06,()=>ringHand(t,.42+.37*v))
+   ],[0,.24]);
+ }else if(t<4.84){
+   plate(t,A,B,'inset_cutaway',[
+    (w,h)=>hobbit(c,'frodo',t,-47,-51+3*sin(2*t),1.92+.15*p(2.57,4.84),.26,'tender',-.21,1),eyes
+   ],[0,3.83]);
+ }else if(t<7.98)touch(t);
+ else if(t<10.92){
+   const u=p(8,8.29),v=p(8.76,9.16);
+   plate(t,A,B,'diagonal_duel',[
+    (w,h)=>hobbit(c,'sam',t,36-38*v,36-29*u,h/235,.21-.32*u,v>.8?'serious':'shocked',1-2*v,1-u),
+    (w,h)=>camera(0,-h*.07,.88,0,()=>touch(6.83))
+   ],[0,9.23]);
+ }else if(t<15){
+   const u=p(12.74,13.86);
+   plate(t,A,B,'eye_strip_top',[
+    eyes,(w,h)=>camera(-8+12*u,-h*.11,.97+.05*p(10.92,12)-.07*u,.025-.04*u,()=>confrontation(t,u))
+   ]);
+ }else if(t<16.82){
+   const u=p(15,16.7);
+   plate(t,A,B,'vertical_diptych',[
+    (w,h)=>smeagol(c,t,-26*u,-h*.16,1.89,-.05-.24*u,1-2*p(15.14,15.6),1-u),
+    (w,h)=>hobbit(c,'sam',t,-5,-h*.13+27*u,1.52,.16,'agonized',-.86,.38*u)
+   ]);
+ }else if(t<19.55){
+   plate(t,A,B,'inset_cutaway',[
+    (w,h)=>camera(-24,82,.94,0,()=>letter(t)),
+    (w,h)=>drawOneRing(0,0,49,{t,rot:-.28,tilt:.53,glow:.82,runeFlare:.42})
+   ],[0,18.03]);
+ }else if(t<23.14){
+   const u=p(20.1,22.54);
+   plate(t,A,B,'triptych_cascade',[
+    (w,h)=>hobbit(c,'sam',t,4,62,2.27,.12-.19*u,'tender',-.6),memory,
+    (w,h)=>smeagol(c,t,14,-h*.17,h/217,-.13+.12*u,-.86,u)
+   ],[0,20.1,20.72]);
+ }else if(t<25.69){
+   const u=p(23.22,25.01);
+   plate(t,A,B,'inset_cutaway',[
+    (w,h)=>camera(-34,-66,.85+.07*u,-.03,()=>{
+     smeagol(c,t,-47,-116,2.19,.12,.91,.22);ringHand(t,u);
+    }), (w,h)=>camera(24-22*u,-21+69*u,.79,0,()=>ringHand(t,u))
+   ],[0,23.5]);
+ }
+ else if(t<27.05){const u=p(25.69,27);smeagol(c,t,-11,-103,3.1+.37*u,.08,.78-1.71*p(26,26.4),.68)}
+ else if(t<29.64){const u=p(27.05,28.9);plate(t,A,B,'vertical_diptych',[
+   (w,h)=>fireColumn(t,h),
+   (w,h)=>{const k=Math.min(w/151,h/340);shape(c,`M${-w*.46} ${h/2}V${-h*.31}Q0 ${-h*.59} ${w*.46} ${-h*.31}V${h/2}`,'#1a0808','#060302',12);
+    hobbit(c,'frodo',t,-12,-h*.14-27*u,k*(.91+.09*u),.12-.16*u,'agonized',-.92,.52*(1-u));halo(c,-w/2,-90,205,'#ff8d3044')}
+ ])}
+ else if(t<32.92){const u=p(29.64,32.82),look=-1+1.39*p(30.51,31.14);
+ plate(t,A,B,'eye_strip_mid',[
+   (w,h)=>smeagol(c,t,8,-7+12*u,h/202,.12-.16*u,look,.87),
+   (w,h)=>smeagol(c,t,25-42*u,0,Math.min(h/31,w/89)*(1+.1*u),0,look,.87,false,true),
+   (w,h)=>{const y=-h*.28;for(let j=-2;j<=2;j++)drawFlameTongue(j*100,h*.37,167,h*.65,t,j+4,.86);
+    drawOneRing(-24,y+6*sin(t*3),40+6*u,{t,rot:-.5+.32*u,tilt:.55,glow:1,runeFlare:.96})}
+ ])}
+ else {const u=p(34.34,35.44);camera(18-105*u,1-62*u,1.17-.16*u,-.04+.11*u,()=>leap(t,A+125))}
+}
+st.start(now=>{
+ // Smooth the editorial pause trims without jumping the camera on an edit.
+ const t=now+timing.cuts.reduce((s,[at,d])=>s+d*ease(at-.09,at+.09,now),0);
+ const {W,H,isPortrait:P}=st,k=P?W/540:H/790,A=W/k/2,B=H/k/2;
+ c.save();c.translate(W/2,H/2);c.scale(k,k);background(t,A,B,t>=23.14);scene(t,A,B);
+ c.save();c.globalCompositeOperation='screen';c.globalAlpha=flick(t);
+ halo(c,204*cos(t*.89),t<23?-136:56,278,t<23?'#ff96321c':'#ff5b1842');c.restore();
+ for(let i=0;i<32;i++){const x=sin(i*176)*A+17*sin(i+t),y=B-((i*234+t*(t>=23?101+i:14+i%24))%(2*B));oval(c,x,y,.36+i%3*.45,t>=23?2:1,t>=23?'#ffac57a1':'#ffc26b33')}
+ const shade=c.createLinearGradient(0,B*.28,0,B);shade.addColorStop(0,'#09020500');shade.addColorStop(.39,'#090205c6');shade.addColorStop(1,'#070103');c.fillStyle=shade;c.fillRect(-A,B*.135,A*2,B);c.restore();
+ paper(W,H);
+ for(const cut of [7.751,10.514,22.249,31.738])if(Math.abs(now-cut)<.08)drawMangaSliceTransition(c,W,H,(now-cut+.08)/.16,{angle:-.23,accentCol:'#ac241c'});
+ for(const cut of [2.505,16.148,18.726])if(Math.abs(now-cut)<.14)drawWashiSweep(W,H,(now-cut+.14)/.28,cut===16.148?-1:1);
+ const [at,caption]=timing.caps.findLast(([start])=>start<=now);
+ c.save();c.translate(W/2-(P?36:0),H*(P?.734:.784));c.textAlign='center';c.shadowColor='#080518';c.shadowBlur=11;c.shadowOffsetY=4;
+ caption.split('\n').forEach((line,i)=>{const size=P?59:57;c.font=`bold ${size}px Georgia`;c.font=`bold ${size*Math.min(1,W*.708/c.measureText(line).width)}px Georgia`;c.fillStyle=t>34.46?gold:i?'#ed795d':'#fff6e2';c.fillText(line,0,65*i+5*(1-ease(at,at+.12,now)))});c.restore();
+});
+</script>

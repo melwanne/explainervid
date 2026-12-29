@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>Last light on the quay</title>
+<body style="background:#141626;margin:0"><script type="module">
+import {ExplainerStage} from '../runtime/stage.js';
+import {createCast,drawActor,drawHarbor,handoff} from '../runtime/taisho-rig.js';
+import {drawQuay} from '../runtime/taisho-harbor.js';
+import {drawLantern} from '../runtime/taisho-props.js';
+import {createTaishoCompositor} from '../runtime/taisho-cinema.js';
+import {smoothstep} from '../runtime/motion.js';
+const stage=new ExplainerStage({id:'harbor',title:'Last light on the quay',duration:5,fps:30,stableCanvas:true});
+const composite=createTaishoCompositor(stage);
+const cast=createCast({
+  keeper:{role:'Quay keeper',purpose:'Pass the signal lantern',build:'stocky',hair:'#574839',skin:'#ae6847',tunic:'#9f3e2e',anatomy:{jawWidth:1.22,browDepth:0.85,eyeSpacing:0.9,noseWidth:1.2}},
+  pilot:{role:'River pilot',purpose:'Take the light aboard',build:'lean',hair:'#141320',skin:'#d89c70',tunic:'#26716d',hairStyle:'victory_rolls',anatomy:{jawWidth:0.77,eyeHeight:2,noseLength:0.9}},
+});
+stage.start(t=>{
+  const {W,H,safe}=stage, cx=W/2, floor=safe.bottom-safe.h*0.12;
+  const k=Math.min(safe.w/450,safe.h/550), p=smoothstep(0.18,3.25,t), weight=0.82*Math.sin(Math.PI*p);
+  const point=(dx,dy)=>({x:cx+dx*k,y:floor-dy*k});
+  const pass=handoff(p,point(-78,242),point(0,282),point(69,308));
+  const close=t>=3.35;
+  composite(t,()=>({subject:{x:cx,y:H/2},camera:{zoom:1+0.04*t/5},aperture:close?8:2,planes:[
+    {depth:0.4,draw:c=>drawHarbor(c,stage,t,{backgroundOnly:true})},
+    {depth:1,draw:c=>{
+      drawQuay(c,stage);
+      if(close){
+        const scale=Math.min(safe.w/166,safe.h/205);
+        drawActor(c,cast.pilot,{shot:'portrait',x:cx+scale*12,y:H*0.48,scale,facing:-1,t,
+          turn:0.22,gazeY:1-smoothstep(3.7,4.32,t),acting:{blinks:[3.82]},light:{angle:2.38,strength:0.8}});
+        drawLantern(c,{x:cx-52*scale,y:H*0.48+scale*12},scale*0.9);
+        return;
+      }
+      function actor(id,side,target,grip){
+        const x=cx-side*143*k;
+        return drawActor(c,id,{shot:'body',t,x,y:floor,scale:k,facing:side,weight,
+          turn:0.3,gazeX:0.8,gazeY:0.6,grips:{right:grip,left:0.28},
+          targets:{rightHand:target,leftFoot:{x:x-side*34*k,y:floor},rightFoot:{x:x+side*40*k,y:floor}},
+          light:{angle:side===1?0.7:2.44,strength:0.6}});
+      }
+      const a=actor(cast.keeper,1,pass.giver,pass.giverGrip);
+      const b=actor(cast.pilot,-1,pass.receiver,pass.receiverGrip);
+      drawLantern(c,pass.anchor(a.rightHand,b.rightHand),k);
+    }}
+  ]}));
+});
+</script>

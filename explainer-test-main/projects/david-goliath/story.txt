@@ -1,0 +1,44 @@
+Title: One Small Stone
+Description: David did not beat Goliath with luck. Spun overhead, a leather sling turns a smooth river stone into a high-speed projectile capable of ending a duel before a giant can lift his spear.
+Style: rough brush
+
+Scene 1
+  Drawing:    dg-hook.js
+  Sound:      sword swing at 15%, deep hit at 75%
+  Words:      David did not beat Goliath with luck.
+
+Scene 2
+  Drawing:    dg-giant.js
+  Sound:      heavy step at 35%, blade scrape at 70%
+  Words:      A towering champion blocked the sunlit valley.
+
+Scene 3
+  Drawing:    dg-sling.js
+  Sound:      cloth rustle at 20%, arrow flight at 60%
+  Words:      In ancient warfare, a sling built lethal speed.
+
+Scene 4
+  Drawing:    dg-spin.js
+  Sound:      arrow flight at 30%, arrow flight at 70%
+  Words:      Spun overhead, one river stone cracked like thunder.
+
+Scene 5
+  Drawing:    dg-step.js
+  Sound:      footstep at 30%, footstep at 65%
+  Words:      David stepped forward without armor or shield.
+
+Scene 6
+  Drawing:    dg-release.js
+  Impact:     yes
+  Sound:      arrow flight at 20%, stone crack at 65%, deep hit at 68%
+  Words:      He released straight into the open gap.
+
+Scene 7
+  Drawing:    dg-fall.js
+  Sound:      wall crash at 52%, deep hit at 56%, stones land at 76%
+  Words:      Before the spear fell, the giant crashed.
+
+Scene 8
+  Drawing:    dg-dawn.js
+  Sound:      ring shimmer at 40%
+  Words:      One calm stone ended the loudest threat.

@@ -1,0 +1,21 @@
+{
+  "name": "explainer-video",
+  "displayName": "Explainer Video Studio",
+  "version": "4.0.0",
+  "description": "Taisho-style 2D explainer videos and Shorts drawn in pure code, with narration, captions and sound, at $0 AI generation cost.",
+  "logo": "docs/logo.svg",
+  "suggestedPrompts": [
+    "Open Explainer Studio and show me the Taisho style",
+    "Make a 25-second 9:16 Taisho Short with voiceover and captions",
+    "Create a 16:9 Taisho explainer video with voiceover and -14 LUFS audio"
+  ],
+  "author": {
+    "name": "Crazy Mei (@CrazyKaomei)",
+    "url": "https://github.com/kaomei"
+  },
+  "homepage": "https://doorlessai.github.io/explainer-video/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doorlessai/explainer-video.git"
+  }
+}

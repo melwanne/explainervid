@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>LOTR cast in ink | before and after</title>
+<body style="margin:0;background:#181523"><script type="module">
+import {ExplainerStage} from '/core/runtime/stage.js';
+import {PRINT_CAST} from './lotr-print.js';
+import {INK_CAST} from './lotr-ink.js';
+import {LOST} from '/core/runtime/taisho-lost-edge.js';
+import {drawPrintPerson,drawPrintGrain,PRINT_MOODS} from '/core/runtime/taisho-print.js';
+import {createPrintPerson} from '/core/runtime/taisho-story.js';
+
+// ?part=1 or 2 shows four people, before above and after below. ?cast=1 shows everyone in ink; add &view=1 or
+// -1 for the side, &mood=shocked for a mood, or &action=points for a story gesture. ?who=Sam fills the frame.
+const query=new URLSearchParams(location.search),part=Number(query.get('part'))||1,one=query.get('who'),all=query.has('cast')||one,view=Number(query.get('view'))||0,action=query.get('action'),mood=query.get('mood');
+const PRINTED={...PRINT_CAST},names=one?[one]:all?Object.keys(INK_CAST):Object.keys(INK_CAST).filter(n=>n!=='Aragorn').slice(part*4-4,part*4);
+const actors=action?names.map(name=>createPrintPerson({name,action,length:4,view,object:action==='holds out an object'?'One Ring':null})):null;
+const st=new ExplainerStage({id:'lotr-ink',title:document.title,duration:4,fps:30,stableCanvas:true});
+st.start(t=>{
+  const {ctx:c,W,H}=st,tall=st.isPortrait,cells=all?names.map(n=>[n,1]):tall?names.flatMap(n=>[[n,0],[n,1]]):[0,1].flatMap(a=>names.map(n=>[n,a]));
+  const cols=one?1:all?(tall?3:5):tall?2:4,w=W/cols,h=H/Math.ceil(cells.length/cols);
+  c.fillStyle=LOST.dark;c.fillRect(0,0,W,H);
+  cells.forEach(([name,after],i)=>{
+    const x=i%cols*w,y=Math.floor(i/cols)*h,k=Math.min(w/1080,h/(action?1640:1420));
+    c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.fillStyle=after?LOST.dark:'#7a6f78';c.fillRect(x,y,w,h);
+    c.translate(x+w/2-540*k,y+h-(action?1660:1390)*k);c.scale(k,k);
+    if(action) actors[i].draw(c,t,{});else drawPrintPerson(c,(after?INK_CAST:PRINTED)[name],{t,look:view?0:.25*Math.sin(t*Math.PI/2),view,...(mood?PRINT_MOODS[mood]:{})});
+    c.restore();
+    st.drawText(all?name:after?name+', after':name+', before',x+14,y+30,{align:'left',size:22,color:'#fff6e2'});
+  });
+  drawPrintGrain(c,{W,H,strength:.6});
+});
+</script>

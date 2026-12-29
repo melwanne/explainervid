@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The Refusal · timing and separation study</title>
+<body style="margin:0;background:#130f19">
+<script type="module">
+import {ExplainerStage} from '../runtime/stage.js';
+import {smoothstep,lerp} from '../runtime/motion.js';
+import {drawActor} from '../runtime/taisho-rig.js';
+import {drawBastion} from '../runtime/taisho-bastion.js';
+import {createAccent,createSubjectPop} from '../runtime/taisho-pop.js';
+import {drawCoatArm,drawCoatArmBack,drawCoatArmFront} from '../runtime/taisho-arm.js';
+import {createLotrCast,drawSamWardrobe} from '../characters/lotr.js';
+
+// Add ?pop=0 to see the same blocking with plain easing and no separation.
+const on=new URLSearchParams(location.search).get('pop')!=='0';
+const st=new ExplainerStage({id:'pop',title:'The Refusal',duration:6,fps:30,stableCanvas:true});
+const {sam}=createLotrCast({sam:'Refuses an offer with one raised hand'});
+const HIT=2, RELEASE=4.3;
+const accent=createAccent({hit:HIT,release:RELEASE,releaseFor:.8});
+const plain=t=>({value:smoothstep(HIT-.7,HIT+.7,t)-smoothstep(RELEASE,RELEASE+.8,t),impact:0});
+const gesture=on?accent:plain;
+// The head follows the hand by three frames.
+const follow=t=>gesture(t-.1).value;
+const pop=createSubjectPop({economy:st.economy});
+const light={angle:-.55,color:'#ffc777',width:6};
+
+st.start(t=>{
+  const {ctx,W,H,isPortrait}=st;
+  const {value,impact}=gesture(t),head=follow(t);
+  const s=isPortrait?1:.6;
+  st.useCamera({zoom:1.05+.02*t/6+.05*impact,shake:16*impact,t},c=>{
+    c.save();c.translate(-W*.1,-H*.1);
+    drawBastion(c,{W:W*1.2,H:H*1.2,floor:H*.86,t,pan:22*t,seed:19});c.restore();
+    c.save();c.translate(W/2-540*s,isPortrait?0:-30);c.scale(s,s);
+    const actor=k=>{
+      const look=lerp(-.5,.3,head);
+      const joints=drawActor(k,sam,{shot:'portrait',x:480,y:760-14*head,scale:4.3,t,bodyH:650,
+        turn:look*.5,headTilt:lerp(.07,-.05,head),gazeX:lerp(-.7,.45,head),
+        expression:'serious',acting:{blinks:[.9,5.2],brow:lerp(.1,.7,head),squint:.2*Math.max(0,head)},
+        dynamics:{wind:.6,gusts:[HIT]},faceShade:{depth:.7,seed:4},hairLocks:{shine:'#C98A45',shadow:'#160A0E',depth:.7},skinShadow:'rgba(84,36,34,.42)',
+        light:{angle:light.angle,strength:.5,shadow:'#6a4038',rim:'#b87a5c'}});
+      drawSamWardrobe(k,joints,4.3,1,{cloth:{depth:.7,angle:light.angle}});
+    };
+    // The palm stops beside the jaw, clear of the face.
+    const arm={shoulder:{x:775,y:1205-14*head},elbow:{x:lerp(868,862,value),y:lerp(1590,1560,value)},
+      wrist:{x:lerp(800,862,value),y:lerp(1360,1095,value)},width:80,light:light.angle,blend:true,
+      hand:{scale:lerp(11,12.5,value),angle:lerp(-1.95,-1.5,value),curl:lerp(.75,.04,Math.min(1,value))}};
+    if(on){
+      pop(c,actor,{separation:.42,light,pool:{x:500,y:690,r:760}});
+      drawCoatArmBack(c,arm);
+      // Same light, no second wash: the rim alone lifts the hand off the coat.
+      pop(c,k=>drawCoatArmFront(k,arm),{separation:0,light});
+    }else{actor(c);drawCoatArm(c,arm);}
+    c.restore();
+  });
+});
+</script>

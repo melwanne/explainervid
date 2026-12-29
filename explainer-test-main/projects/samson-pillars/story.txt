@@ -1,0 +1,44 @@
+Title: How One Blind Man Collapsed a Temple
+Description: Blind and chained in Gaza, Samson asked to rest against the two central pillars supporting the temple roof. In Judges 16:29-30, those twin load-bearing columns stood close enough for one man's outstretched arms to shove them off their footings—bringing the entire hall down.
+Style: rough brush
+
+Scene 1
+  Drawing:    sp-hook.js
+  Sound:      deep hit at 15%, stone crack at 62%
+  Words:      One blind man braced three thousand.
+
+Scene 2
+  Drawing:    sp-hall.js
+  Sound:      deep voices at 35%
+  Words:      A massive crowded roof rested overhead.
+
+Scene 3
+  Drawing:    sp-blind.js
+  Sound:      cloth rustle at 35%
+  Words:      Blind and chained, they mocked his weakness.
+
+Scene 4
+  Drawing:    sp-pillars.js
+  Sound:      wood creak at 40%, stone crack at 75%
+  Words:      Its entire weight hung on two pillars.
+
+Scene 5
+  Drawing:    sp-push.js
+  Sound:      heavy step at 20%, stone crack at 65%
+  Words:      Samson gripped both columns and shoved outward.
+
+Scene 6
+  Drawing:    sp-crack.js
+  Impact:     yes
+  Sound:      stone crack at 25%, wall crash at 68%, deep hit at 70%
+  Words:      Twin stone bases sheared off their footings.
+
+Scene 7
+  Drawing:    sp-fall.js
+  Sound:      tree crash at 30%, wall crash at 60%, stones land at 82%
+  Words:      The heavy cedar roof snapped and collapsed.
+
+Scene 8
+  Drawing:    sp-dawn.js
+  Sound:      ring shimmer at 45%
+  Words:      Even at your lowest, one prayer restores your strength.

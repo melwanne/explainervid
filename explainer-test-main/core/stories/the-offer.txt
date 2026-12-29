@@ -1,0 +1,16 @@
+# Two people in one shot. "With" names the second person.
+
+Title: The Offer
+Style: dark ink
+
+Scene 1
+  Shot:       two people
+  Character:  Frodo
+  With:       Gandalf
+  Background: village
+  Action:     holds out an object
+  Object:     One Ring
+  Mood:       gentle
+  Light:      right
+  Length:     6 seconds
+  Words:      Frodo offered it freely. Gandalf was afraid to say yes.

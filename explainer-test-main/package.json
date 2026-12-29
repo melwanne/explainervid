@@ -1,0 +1,53 @@
+{
+  "name": "explainer-video",
+  "version": "4.0.0",
+  "description": "Taisho-style 2D explainer videos and Shorts drawn in pure code, with narration, captions and sound, at $0 AI generation cost.",
+  "type": "module",
+  "bin": {
+    "explainer-video": "./core/cli.mjs"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Crazy Mei",
+    "url": "https://github.com/kaomei"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doorlessai/explainer-video.git"
+  },
+  "homepage": "https://doorlessai.github.io/explainer-video/",
+  "keywords": [
+    "explainer-video",
+    "motion-graphics",
+    "google-antigravity",
+    "antigravity-plugin",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "faceless-youtube",
+    "youtube-animation",
+    "3d-explainer",
+    "vox-style",
+    "kurzgesagt-style",
+    "kinetic-typography",
+    "code-animation",
+    "threejs",
+    "canvas"
+  ],
+  "scripts": {
+    "short": "node core/scripts/produce-short.mjs",
+    "story": "node core/scripts/story.mjs",
+    "peek": "node core/scripts/peek.mjs",
+    "test:taisho-discovery": "node core/tests/taisho-discovery.mjs",
+    "render": "node core/render/render-video.mjs",
+    "readcheck": "node core/render/readcheck.mjs",
+    "serve": "node core/render/server.mjs",
+    "studio": "node core/studio/server.mjs",
+    "mcp": "node core/mcp/server.mjs",
+    "test": "node core/tests/run-all-tests.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0",
+    "three": "^0.170.0"
+  }
+}

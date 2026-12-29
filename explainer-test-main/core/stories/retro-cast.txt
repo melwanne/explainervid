@@ -1,0 +1,44 @@
+# The whole cast in the retro print style. Every line follows the book.
+
+Title: Who Turned the Ring Down
+Style: retro print
+
+# Bag End, the Shire
+Scene 1
+  Shot:       close-up
+  Character:  Gandalf
+  Background: village
+  Action:     raises hand to refuse
+  Mood:       pained
+  Length:     4 seconds
+  Words:      Gandalf dared not take it, even to keep it safe.
+
+# She sailed from the Grey Havens at the end
+Scene 2
+  Shot:       close-up
+  Character:  Galadriel
+  Background: harbor
+  Action:     looks away
+  Mood:       gentle
+  Length:     4 seconds
+  Words:      Galadriel refused it, and sailed into the West.
+
+# Both came to the Black Gate, at different times
+Scene 3
+  Shot:       split panel
+  Character:  Aragorn
+  With:       Gollum
+  Background: black gate
+  Action:     looks away
+  Length:     4 seconds
+  Words:      Aragorn let it go. Gollum never could.
+
+Scene 4
+  Shot:       two people
+  Character:  Frodo
+  With:       Sauron
+  Background: dark tower
+  Action:     steps back
+  Mood:       shocked
+  Length:     4 seconds
+  Words:      And its master was still looking.

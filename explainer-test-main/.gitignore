@@ -1,0 +1,28 @@
+node_modules
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+out
+out/
+renders/
+tmp/
+*.tmp.*
+.env
+
+# Generated videos, audio renders & local project folders
+*.mp4
+*.wav
+*.mp3
+*.webm
+
+# Keep episodes local except reference and Reliving Bible 3D source projects (out/ and media stay ignored).
+/projects/*
+!/projects/letter246-manga/
+!/projects/letter246-manga/out/
+/projects/letter246-manga/out/*
+!/projects/letter246-manga/out/short-9x16.mp4
+!/projects/david-goliath/
+!/projects/daniel-lions-den/
+!/projects/samson-pillars/

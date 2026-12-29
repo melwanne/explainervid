@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "engine": "Taisho Canvas 2D",
+  "guide": "docs/TAISHO_CANVAS.md",
+  "skill": "skills/taisho-animation/SKILL.md",
+  "gallery": "core/examples/taisho.html",
+  "profiles": {
+    "local": {"portrait": [1080,1920], "landscape": [1920,1080], "fps": 30, "capture": "png", "flags": []},
+    "hosted": {"portrait": [720,1280], "landscape": [1280,720], "fps": 24, "capture": "jpeg", "flags": ["--economy"], "studioEnv": {"RENDER_PROFILE": "economy"}}
+  },
+  "capabilities": {
+    "marchCast":{"module":"core/characters/march.js","exports":["createMarchCast","drawMarch"]},
+    "marchScenery":{"module":"core/environments/march.js","exports":["drawMarchSkyline","drawAshlar"]},
+    "portableProps": {"module":"core/runtime/taisho-props.js", "exports":["drawLantern"]},
+    "emeraldHost": {"module":"core/characters/emerald.js", "exports":["createEmeraldCast","drawSpectral","drawRaider","drawSkyRider"]},
+    "ironGate": {"module":"core/environments/iron-gate.js", "exports":["drawIronGate"]},
+    "braceAndRecoil": {"module":"core/runtime/taisho-brace.js", "exports":["createBrace"]},
+    "inkMaterials": {"module":"core/runtime/taisho-materials.js", "exports":["drawInkMaterial"]},
+    "fortress": {"module":"core/runtime/taisho-bastion.js", "exports":["drawBastion"]},
+    "mangaSubtitles": {"module":"core/runtime/taisho-subtitles.js", "exports":["drawMangaSubtitles"]},
+    "clothFolds": {"module":"core/runtime/taisho-cloth.js", "exports":["drawClothFolds","drawLayerShadow"]},
+    "storyFile": {"module":"core/runtime/story-file.js", "exports":["readStory","captionPhrases"]},
+    "backdrops": {"module":"core/runtime/taisho-backdrops.js", "exports":["drawBackdrop"]},
+    "printStyle": {"module":"core/runtime/taisho-print.js", "exports":["createPrintPen","moveTorso","drawPrintPerson","drawPrintArm","drawPrintHand","drawPrintNeck","drawPrintCoat","drawPrintBackdrop","drawPrintForeground","drawRollingSmoke","drawSmokePlume","drawEmbers","drawAsh","drawFireflies","drawBirds","drawBanner","drawChimneySmoke","drawPrintFrame","drawPrintGrain"]},
+    "mangaPages": {"module":"core/runtime/taisho-panels.js", "exports":["drawPanels","drawPanelGround","drawPageCard","drawPageTurn"]},
+    "printFigures": {"module":"core/characters/lotr-figures.js", "exports":["drawPrintFigure"]},
+    "storyPlayer": {"module":"core/runtime/taisho-story.js", "exports":["playStory"]},
+    "hairLocks": {"module":"core/runtime/taisho-hair.js", "exports":["drawHairLocks"]},
+    "faceShade": {"module":"core/runtime/taisho-face.js", "exports":["drawFaceShade"]},
+    "engraving": {"module":"core/runtime/taisho-engraving.js", "exports":["drawEngraving"]},
+    "identity": {"module":"core/runtime/taisho-rig.js", "exports":["createCast","drawActor"]},
+    "faceAndSpeech": {"module":"core/runtime/taisho-rig.js", "exports":["drawSculptedBust","createSpeechTrack","eyelidClosure"]},
+    "weightAndIK": {"module":"core/runtime/taisho-rig.js", "exports":["drawHumanoidRig","solveLimb","sway"]},
+    "handsAndProps": {"module":"core/runtime/taisho-cast.js", "exports":["handJoints","drawJointedHand","handoff"]},
+    "inkAndHatching": {"module":"core/runtime/taisho-rig.js", "exports":["drawGPenStroke","drawContourHatch","fillWoodblock"]},
+    "environment": {"module":"core/runtime/taisho-harbor.js", "exports":["drawHarbor","drawQuay"]},
+    "camera": {"module":"core/runtime/motion.js", "exports":["createCueTrack"]},
+    "lightingAndDepth": {"module":"core/runtime/taisho-cinema.js", "exports":["createTaishoCompositor","drawLightShaft"]},
+    "coatArm": {"module":"core/runtime/taisho-arm.js", "exports":["drawCoatArm","drawCoatArmBack","drawCoatArmFront","drawPalm"]},
+    "accentAndSeparation": {"module":"core/runtime/taisho-pop.js", "exports":["createAccent","createSubjectPop"]},
+    "deterministicPlayback": {"module":"core/runtime/stage.js", "exports":["ExplainerStage"]},
+    "nazgul": {"module":"core/characters/nazgul.js", "exports":["createNazgulCast","drawNazgul"]},
+    "characterPacks": {"module":"core/characters/lotr.js", "exports":["createLotrCast","drawGandalfSignature","drawAragornSignature","drawAndurilSword","drawGaladrielSignature","drawPhialOfGaladriel","drawSamWardrobe","drawShirePan","drawGollum","drawGollumManga","drawBalrog","drawBalrogSword","drawFlameWhip","drawSauronArmored","drawOneRing","drawWizardStaff","drawGlamdringSword","drawSculptedHand","drawSleevedHand"]}
+  },
+  "characters": {
+    "index": "core/characters/INDEX.md",
+    "packs": [
+      {"id":"march","factory":"createMarchCast","module":"core/characters/march.js","tpose":"core/characters/march-tpose.html","portraits":"core/characters/march-portraits.html","visualGuide":"core/characters/INDEX.md","cast":["orcHerald","mason","herald"],"aliases":{"mason":"worker builder green scarf","herald":"messenger envoy red collar","orcHerald":"orc messenger sharp teeth scar garnet envoy"}},
+      {"id":"emerald","factory":"createEmeraldCast","visualGuide":"core/characters/INDEX.md","module":"core/characters/emerald.js","tpose":"core/characters/emerald-tpose.html","portraits":"core/characters/emerald-portraits.html","cast":["sentinel","sovereign","raider","skyRider"],"aliases":{"sentinel":"spectral soldier spear sword","sovereign":"king of the dead royal spectral commander","raider":"orc armored infantry","skyRider":"winged cavalry skeletal mount"}},
+      {"id":"nazgul","factory":"createNazgulCast","visualGuide":"core/characters/INDEX.md#nazgul","module":"core/characters/nazgul.js","tpose":"core/characters/nazgul-tpose.html","portraits":"core/characters/nazgul-portraits.html","cast":["ringwraith"],"aliases":{"ringwraith":"lotr nazgul nazg\u00fbl ring wraith black rider the nine drawNazgul"}},
+      {"id": "lotr", "factory":"createLotrCast", "standalone":{"sauron":"drawSauronArmored"}, "visualGuide": "docs/TAISHO_CANVAS.md#lotr-visual-default", "module": "core/characters/lotr.js", "tpose": "core/characters/lotr-tpose.html", "portraits": "core/characters/lotr-portraits.html", "cast": ["gandalf", "gandalfLord", "aragorn", "galadriel", "frodo", "sam", "gollum", "gollumManga", "sauron", "balrog"], "aliases":{"gollumManga":"series default continuity gaunt portrait drawGollumManga","gollum":"legacy round portrait"}}
+    ]
+  },
+  "environments": [
+    {"id":"marchSkyline","module":"core/environments/march.js","draw":"drawMarchSkyline","preview":"core/examples/march.html","tags":"village watchtower citadel","controls":"ctx,{x,y,scale,pan,village,t}"},
+    {"id":"harbor","module":"core/runtime/taisho-harbor.js","draw":"drawHarbor","preview":"core/examples/harbor.html","tags":"port quay sea ships","controls":"ctx,stage,t,{backgroundOnly}"},
+    {"id":"bastion","module":"core/runtime/taisho-bastion.js","draw":"drawBastion","preview":"core/examples/bastion.html","tags":"fortress city army battlements","controls":"ctx,{W,H,floor,t,pan,impact,seed}"},
+    {"id":"ironGate","module":"core/environments/iron-gate.js","draw":"drawIronGate","preview":"core/examples/iron-gate.html","tags":"fortress breach black gate siege","controls":"ctx,{x,y,scale,breach}"}
+  ],
+  "props": [
+    {"id":"ashlar","module":"core/environments/march.js","draw":"drawAshlar","preview":"core/examples/march.html","tags":"stone block masonry","controls":"ctx,{x,y,scale}"},
+    {"id":"lantern","module":"core/runtime/taisho-props.js","draw":"drawLantern","preview":"core/examples/harbor.html","tags":"handheld signal lamp light handle","controls":"ctx,{x,y},scale (handle anchor)"},
+    {"id":"coatArm","module":"core/runtime/taisho-arm.js","draw":"drawCoatArm","preview":"core/examples/pop.html","tags":"raised arm sleeve elbow cuff hand palm fingers gesture stop refuse wave","controls":"ctx,{shoulder,elbow,wrist,width,sleeve,cuff,light,line,shadow,hand:{scale,angle,side,curl,skin}}"}
+  ],
+  "effects": [
+    {"id":"lightShaft","module":"core/runtime/taisho-cinema.js","draw":"drawLightShaft","preview":"core/examples/signal.html","tags":"beam lighting glow ray","controls":"ctx,{x,y,angle,length,width,color,strength}"},
+    {"id":"subjectPop","module":"core/runtime/taisho-pop.js","draw":"createSubjectPop","preview":"core/examples/pop.html","tags":"rim light separation backlight pool silhouette contrast","controls":"({economy}) => (ctx,draw,{separation,shade,pool:{x,y,r,color,strength},light:{angle,color,width},rim})"},
+    {"id":"accent","module":"core/runtime/taisho-pop.js","draw":"createAccent","preview":"core/examples/pop.html","tags":"anticipation snap overshoot settle impact gesture timing","controls":"({hit,anticipate,travel,pull,overshoot,frequency,settle,release,releaseFor}) => t => {value,impact}"}
+  ],
+  "examples": [
+    {"title":"The Refusal","path":"core/examples/pop.html","beats":"0–1.65s · Wary glance. 1.65–2s · Wind-up and snap. 2–4.3s · Overshoot and hold. 4.3–6s · Release. Add &pop=0 to compare."},
+    {"title":"Border March","path":"core/examples/march.html","beats":"Village to watchtower. Blocks rise in the foreground."},
+    {"title":"Iron gate", "path":"core/examples/iron-gate.html", "beats":"0–2s · Closed gate over a fortress. 2–5s · Breach, falling debris and aftermath."},
+    {"title":"The Bastion", "path":"core/examples/bastion.html", "beats":"0–1.94s · Sentry spots a bolt. 1.94–4.62s · Shield contact, recoil and staggered ranks. 4.62–6s · Recovery."},
+    {"title":"Last light on the quay", "path":"core/examples/harbor.html", "beats":"0–3.35s · Lantern transfer, grip and weight shift in a procedural harbor. 3.35–5s · Same pilot in close-up."},
+    {"title":"The signal", "path":"core/examples/signal.html", "beats":"0–2s · Eye line and brow acting. 2–4s · Camera cut and moving light. 4–6s · Speech shapes and close-up."},
+    {"title":"The drill", "path":"core/examples/drill.html", "beats":"0–2s · Walk into a run. 2–4s · Two speakers take turns. 4–6s · Rehearsed strike, block and release."}
+  ]
+}

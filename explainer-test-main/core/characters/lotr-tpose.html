@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LOTR Character Cast — Taishō T-Pose Reference Sheet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #141216; }
+  </style>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "../runtime/stage.js";
+import { drawActor, TAISHO_PAL } from "../runtime/taisho-rig.js";
+import {
+  createLotrCast,
+  drawGandalfSignature,
+  drawAragornSignature,
+  drawGaladrielSignature,
+  drawWizardStaff,
+  drawGlamdringSword,
+  drawAndurilSword,
+  drawPhialOfGaladriel,
+  drawOneRing,
+  drawShirePan,
+  drawSauronArmored,
+  drawGollum,
+  drawGollumManga,
+  drawBalrog,
+  drawBalrogSword,
+  drawFlameWhip,
+} from "./lotr.js";
+
+const st = new ExplainerStage({
+  id: "lotr-tpose-sheet",
+  title: "LOTR Character Cast — Taishō T-Pose Reference",
+  duration: 4,
+  fps: 30,
+  stableCanvas: true,
+});
+
+const cast = createLotrCast({
+  gandalf: "T-pose reference model for Grey Maia wizard",
+  gandalfLord: "T-pose reference model for Ring-Lord Gandalf",
+  aragorn: "T-pose reference model for Ranger of the North",
+  galadriel: "T-pose reference model for Lady of Lothlorien",
+  frodo: "T-pose reference model for Shire Ring-bearer",
+  sam: "T-pose reference model for loyal Hobbit gardener",
+  gollum: "T-pose reference model for Ring-corrupted creature",
+  balrog: "T-pose reference model for Durin's Bane",
+});
+
+st.start((t) => {
+  const { ctx, W, H, safe, isPortrait } = st;
+
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#1E1A1E");
+  bg.addColorStop(1, "#120E12");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(239, 229, 208, 0.08)";
+  ctx.lineWidth = 1.5;
+  for (let i = 1; i <= 9; i++) {
+    const y = safe.y + (safe.h * i) / 10;
+    ctx.beginPath(); ctx.moveTo(safe.left, y); ctx.lineTo(safe.right, y); ctx.stroke();
+  }
+  ctx.restore();
+
+  st.drawText("LOTR T-POSE MODEL SHEET", W * 0.5, safe.top + (isPortrait ? 26 : 24), {
+    size: isPortrait ? 32 : 32,
+    weight: 800,
+    family: 'Georgia, "Times New Roman", serif',
+    color: TAISHO_PAL.washi,
+    align: "center",
+    baseline: "middle",
+  });
+
+  // 3x3 grid on 9:16 portrait; 5+4 spacious 2-row studio sheet on 16:9 landscape
+  const slots = isPortrait
+    ? [
+        { key: "gandalf",     label: "GANDALF GREY", cx: safe.x + safe.w * 0.18, floor: safe.y + safe.h * 0.34, k: 0.52 },
+        { key: "gandalfLord", label: "RING-LORD",    cx: safe.x + safe.w * 0.50, floor: safe.y + safe.h * 0.34, k: 0.52 },
+        { key: "aragorn",     label: "ARAGORN",      cx: safe.x + safe.w * 0.82, floor: safe.y + safe.h * 0.34, k: 0.52 },
+        { key: "galadriel",   label: "GALADRIEL",    cx: safe.x + safe.w * 0.18, floor: safe.y + safe.h * 0.63, k: 0.52 },
+        { key: "frodo",       label: "FRODO",        cx: safe.x + safe.w * 0.50, floor: safe.y + safe.h * 0.63, k: 0.44 },
+        { key: "sam",         label: "SAMWISE",      cx: safe.x + safe.w * 0.82, floor: safe.y + safe.h * 0.63, k: 0.44 },
+        { key: "gollum",      label: "GOLLUM",       cx: safe.x + safe.w * 0.18, floor: safe.y + safe.h * 0.92, k: 0.42 },
+        { key: "sauron",      label: "SAURON",       cx: safe.x + safe.w * 0.50, floor: safe.y + safe.h * 0.92, k: 0.28 },
+        { key: "balrog",      label: "BALROG",       cx: safe.x + safe.w * 0.82, floor: safe.y + safe.h * 0.92, k: 0.30 },
+      ]
+    : [
+        { key: "gandalf",     label: "GANDALF GREY", cx: safe.x + safe.w * 0.10, floor: safe.y + safe.h * 0.46, k: 0.62 },
+        { key: "gandalfLord", label: "RING-LORD",    cx: safe.x + safe.w * 0.30, floor: safe.y + safe.h * 0.46, k: 0.62 },
+        { key: "aragorn",     label: "ARAGORN",      cx: safe.x + safe.w * 0.50, floor: safe.y + safe.h * 0.46, k: 0.62 },
+        { key: "galadriel",   label: "GALADRIEL",    cx: safe.x + safe.w * 0.70, floor: safe.y + safe.h * 0.46, k: 0.62 },
+        { key: "frodo",       label: "FRODO",        cx: safe.x + safe.w * 0.90, floor: safe.y + safe.h * 0.46, k: 0.52 },
+        { key: "sam",         label: "SAMWISE",      cx: safe.x + safe.w * 0.14, floor: safe.y + safe.h * 0.90, k: 0.52 },
+        { key: "gollum",      label: "GOLLUM",       cx: safe.x + safe.w * 0.37, floor: safe.y + safe.h * 0.90, k: 0.50 },
+        { key: "sauron",      label: "SAURON",       cx: safe.x + safe.w * 0.62, floor: safe.y + safe.h * 0.90, k: 0.34 },
+        { key: "balrog",      label: "BALROG",       cx: safe.x + safe.w * 0.86, floor: safe.y + safe.h * 0.90, k: 0.36 },
+      ];
+
+  for (const s of slots) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.beginPath();
+    ctx.ellipse(s.cx, s.floor + 5, 82 * s.k, 11 * s.k, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (s.key === "sauron") {
+      drawSauronArmored(ctx, s.cx, s.floor - 476 * s.k, s.k, t, {
+        tPose: true, eyePulse: 0.95, rimCol: "#FF5228", showMace: true,
+      });
+    } else if (s.key === "balrog") {
+      const by = s.floor - 410 * s.k;
+      drawBalrog(ctx, s.cx, by, s.k, t, {
+        shot: "body", tPose: true, flamePulse: 1.0, wingSpan: 0.95,
+      });
+      drawBalrogSword(ctx, { x: s.cx + 296 * s.k, y: by - 56 * s.k }, s.k * 0.95, 0.0, t);
+      drawFlameWhip(ctx, { x: s.cx - 296 * s.k, y: by - 56 * s.k }, s.k * 0.85, t);
+    } else if (s.key === "gollum") {
+      if (new URLSearchParams(location.search).get('variant') === 'legacy') {
+        drawGollum(ctx, s.cx, s.floor - 374 * s.k, s.k, t, {
+          shot: "body", tPose: true, eyeGlow: 0.85,
+        });
+      } else {
+        drawGollumManga(ctx, s.cx, s.floor - 374 * s.k, s.k, t, {tPose: true});
+      }
+    } else if (s.key === "frodo" || s.key === "sam") {
+      const isSam = s.key === "sam";
+      const span = 152 * s.k, shoulderY = s.floor - 280 * s.k;
+      const a = drawActor(ctx, cast[s.key], {
+        shot: "body", t, x: s.cx, y: s.floor, scale: s.k, facing: 1, turn: 0.0, weight: 0.0,
+        cloak: isSam ? "#3B4B34" : "#304434", grips: { left: 0.12, right: 0.12 },
+        targets: {
+          leftHand: { x: s.cx - span, y: shoulderY }, rightHand: { x: s.cx + span, y: shoulderY },
+          leftFoot: { x: s.cx - 34 * s.k, y: s.floor }, rightFoot: { x: s.cx + 34 * s.k, y: s.floor },
+        },
+        light: { angle: -0.7, strength: 0.65 },
+      });
+      if (isSam) drawShirePan(ctx, a.leftHand, s.k * 0.82, 0.0);
+      else drawOneRing(ctx, a.rightHand.x + 24 * s.k, a.rightHand.y, 17 * s.k, t, { glow: 1.0 });
+    } else if (s.key === "galadriel") {
+      const span = 150 * s.k, shoulderY = s.floor - 280 * s.k;
+      const a = drawActor(ctx, cast.galadriel, {
+        shot: "body", t, x: s.cx, y: s.floor, scale: s.k, facing: 1, turn: 0.0, weight: 0.0,
+        cloak: "#EAEAE6", grips: { left: 0.12, right: 0.18 },
+        targets: {
+          leftHand: { x: s.cx - span, y: shoulderY }, rightHand: { x: s.cx + span, y: shoulderY },
+          leftFoot: { x: s.cx - 30 * s.k, y: s.floor }, rightFoot: { x: s.cx + 30 * s.k, y: s.floor },
+        },
+        light: { angle: -0.7, strength: 0.65 },
+      });
+      drawGaladrielSignature(ctx, a, s.k, 1, 0.0, t, { isBody: true, halo: true, wind: 0.12 });
+      drawPhialOfGaladriel(ctx, a.rightHand, s.k * 0.9, 0.0, t, 1.0);
+    } else if (s.key === "aragorn") {
+      const span = 156 * s.k, shoulderY = s.floor - 282 * s.k;
+      const a = drawActor(ctx, cast.aragorn, {
+        shot: "body", t, x: s.cx, y: s.floor, scale: s.k, facing: 1, turn: 0.0, weight: 0.0,
+        cloak: "#242B22", grips: { left: 0.14, right: 0.88 },
+        targets: {
+          leftHand: { x: s.cx - span, y: shoulderY }, rightHand: { x: s.cx + span, y: shoulderY },
+          leftFoot: { x: s.cx - 36 * s.k, y: s.floor }, rightFoot: { x: s.cx + 36 * s.k, y: s.floor },
+        },
+        light: { angle: -0.7, strength: 0.68 },
+      });
+      drawAragornSignature(ctx, a, s.k, 1, 0.0, t, { isBody: true, wind: 0.12 });
+      drawAndurilSword(ctx, a.rightHand, s.k * 0.78, 0.0, t, 0.45);
+    } else {
+      const lord = s.key === "gandalfLord";
+      const span = 156 * s.k, shoulderY = s.floor - 282 * s.k;
+      const a = drawActor(ctx, cast[s.key], {
+        shot: "body", t, x: s.cx, y: s.floor, scale: s.k, facing: 1, turn: 0.0, weight: 0.0,
+        cloak: lord ? "#E8DFCB" : "#47505A", grips: { left: 0.15, right: 0.15 },
+        targets: {
+          leftHand: { x: s.cx - span, y: shoulderY }, rightHand: { x: s.cx + span, y: shoulderY },
+          leftFoot: { x: s.cx - 36 * s.k, y: s.floor }, rightFoot: { x: s.cx + 36 * s.k, y: s.floor },
+        },
+        light: { angle: -0.7, strength: 0.72 },
+      });
+      drawGandalfSignature(ctx, a, s.k, 1, 0.0, t, {
+        isBody: true, lord, hat: !lord, halo: lord, wind: 0.12,
+      });
+      drawWizardStaff(ctx, a.leftHand, s.k * 0.72, 0.0, t, lord ? 0.85 : 0.2);
+      if (lord) drawGlamdringSword(ctx, a.rightHand, s.k * 0.75, 0.0, t, 0.85);
+    }
+
+    st.drawText(s.label, s.cx, s.floor + (isPortrait ? 24 : 26), {
+      size: isPortrait ? 15 : 15,
+      weight: 700,
+      family: "Inter, -apple-system, sans-serif",
+      color: "#E8BF62",
+      align: "center",
+      baseline: "middle",
+    });
+  }
+});
+</script>
+</body>
+</html>

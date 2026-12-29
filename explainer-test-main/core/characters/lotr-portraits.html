@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LOTR Character Cast — Taishō Portrait Reference Sheet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #141216; }
+  </style>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "../runtime/stage.js";
+import { drawActor, TAISHO_PAL } from "../runtime/taisho-rig.js";
+import {
+  createLotrCast,
+  drawGandalfSignature,
+  drawAragornSignature,
+  drawGaladrielSignature,
+  drawPainterlyEyes,
+  drawSamWardrobe,
+  drawSauronArmored,
+  drawGollum,
+  drawGollumManga,
+  drawBalrog,
+} from "./lotr.js";
+
+const st = new ExplainerStage({
+  id: "lotr-portrait-sheet",
+  title: "LOTR Character Cast — Taishō Portrait Reference",
+  duration: 4,
+  fps: 30,
+  stableCanvas: true,
+});
+
+const cast = createLotrCast({
+  gandalf: "Portrait reference model for Grey Maia wizard",
+  gandalfLord: "Portrait reference model for Ring-Lord Gandalf",
+  aragorn: "Portrait reference model for Ranger of the North",
+  galadriel: "Portrait reference model for Lady of Lothlorien",
+  frodo: "Portrait reference model for Shire Ring-bearer",
+  sam: "Portrait reference model for loyal Hobbit gardener",
+  gollum: "Portrait reference model for Ring-corrupted creature",
+  balrog: "Portrait reference model for Durin's Bane",
+});
+
+st.start((t) => {
+  const { ctx, W, H, safe, isPortrait } = st;
+
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#1E191E");
+  bg.addColorStop(1, "#100C10");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  st.drawText("LOTR PORTRAIT MODEL SHEET", W * 0.5, safe.top + (isPortrait ? 26 : 24), {
+    size: isPortrait ? 32 : 32,
+    weight: 800,
+    family: 'Georgia, "Times New Roman", serif',
+    color: TAISHO_PAL.washi,
+    align: "center",
+    baseline: "middle",
+  });
+
+  // 3x3 grid on 9:16 portrait; 5+4 centered grid on 16:9 landscape
+  const slots = isPortrait
+    ? [
+        { key: "gandalf",     label: "GANDALF GREY", cx: safe.x + safe.w * 0.18, cy: safe.y + safe.h * 0.21, pw: safe.w * 0.29, ph: safe.h * 0.22, s: 0.90 },
+        { key: "gandalfLord", label: "RING-LORD",    cx: safe.x + safe.w * 0.50, cy: safe.y + safe.h * 0.21, pw: safe.w * 0.29, ph: safe.h * 0.22, s: 0.90 },
+        { key: "aragorn",     label: "ARAGORN",      cx: safe.x + safe.w * 0.82, cy: safe.y + safe.h * 0.21, pw: safe.w * 0.29, ph: safe.h * 0.22, s: 0.90 },
+        { key: "galadriel",   label: "GALADRIEL",    cx: safe.x + safe.w * 0.18, cy: safe.y + safe.h * 0.52, pw: safe.w * 0.29, ph: safe.h * 0.22, s: 0.90 },
+        { key: "frodo",       label: "FRODO",        cx: safe.x + safe.w * 0.50, cy: safe.y + safe.h * 0.52, pw: safe.w * 0.29, ph: safe.h * 0.22, s: 0.90 },
+        { key: "sam",         label: "SAMWISE",      cx: safe.x + safe.w * 0.82, cy: safe.y + safe.h * 0.52, pw: safe.w * 0.29, ph: safe.h * 0.22, s: 0.90 },
+        { key: "gollum",      label: "GOLLUM",       cx: safe.x + safe.w * 0.18, cy: safe.y + safe.h * 0.83, pw: safe.w * 0.29, ph: safe.h * 0.22, s: 0.86 },
+        { key: "sauron",      label: "SAURON",       cx: safe.x + safe.w * 0.50, cy: safe.y + safe.h * 0.83, pw: safe.w * 0.29, ph: safe.h * 0.22, s: 0.72 },
+        { key: "balrog",      label: "BALROG",       cx: safe.x + safe.w * 0.82, cy: safe.y + safe.h * 0.83, pw: safe.w * 0.29, ph: safe.h * 0.22, s: 0.76 },
+      ]
+    : [
+        { key: "gandalf",     label: "GANDALF GREY", cx: safe.x + safe.w * 0.10, cy: safe.y + safe.h * 0.30, pw: safe.w * 0.175, ph: safe.h * 0.37, s: 1.08 },
+        { key: "gandalfLord", label: "RING-LORD",    cx: safe.x + safe.w * 0.30, cy: safe.y + safe.h * 0.30, pw: safe.w * 0.175, ph: safe.h * 0.37, s: 1.08 },
+        { key: "aragorn",     label: "ARAGORN",      cx: safe.x + safe.w * 0.50, cy: safe.y + safe.h * 0.30, pw: safe.w * 0.175, ph: safe.h * 0.37, s: 1.08 },
+        { key: "galadriel",   label: "GALADRIEL",    cx: safe.x + safe.w * 0.70, cy: safe.y + safe.h * 0.30, pw: safe.w * 0.175, ph: safe.h * 0.37, s: 1.08 },
+        { key: "frodo",       label: "FRODO",        cx: safe.x + safe.w * 0.90, cy: safe.y + safe.h * 0.30, pw: safe.w * 0.175, ph: safe.h * 0.37, s: 1.08 },
+        { key: "sam",         label: "SAMWISE",      cx: safe.x + safe.w * 0.18, cy: safe.y + safe.h * 0.76, pw: safe.w * 0.175, ph: safe.h * 0.37, s: 1.08 },
+        { key: "gollum",      label: "GOLLUM",       cx: safe.x + safe.w * 0.39, cy: safe.y + safe.h * 0.76, pw: safe.w * 0.175, ph: safe.h * 0.37, s: 1.04 },
+        { key: "sauron",      label: "SAURON",       cx: safe.x + safe.w * 0.61, cy: safe.y + safe.h * 0.76, pw: safe.w * 0.175, ph: safe.h * 0.37, s: 0.86 },
+        { key: "balrog",      label: "BALROG",       cx: safe.x + safe.w * 0.82, cy: safe.y + safe.h * 0.76, pw: safe.w * 0.175, ph: safe.h * 0.37, s: 0.88 },
+      ];
+
+  for (const s of slots) {
+    const px = s.cx - s.pw * 0.5;
+    const py = s.cy - s.ph * 0.5;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(px, py, s.pw, s.ph);
+    ctx.fillStyle =
+      s.key === "sauron" || s.key === "balrog" ? "#1A080C" :
+      s.key === "gandalfLord" ? "#2E2212" :
+      s.key === "galadriel" ? "#1D2430" :
+      s.key === "gollum" ? "#161B18" :
+      s.key === "aragorn" ? "#1B211B" : "#221D1A";
+    ctx.fill();
+    ctx.clip();
+
+    if (s.key === "sauron") {
+      drawSauronArmored(ctx, s.cx, s.cy + s.ph * 0.24, s.s, t, {
+        eyePulse: 1.0, rimCol: "#FF5228", showMace: false,
+      });
+    } else if (s.key === "balrog") {
+      drawBalrog(ctx, s.cx, s.cy + s.ph * 0.14, s.s, t, {
+        shot: "portrait", flamePulse: 1.0,
+      });
+    } else if (s.key === "gollum") {
+      if (new URLSearchParams(location.search).get('variant') === 'legacy') {
+        drawGollum(ctx, s.cx, s.cy + s.ph * 0.08, s.s, t, {
+          shot: "portrait", eyeGlow: 0.92, gazeX: 0.08, turn: 0.08,
+        });
+      } else {
+        drawGollumManga(ctx, s.cx, s.cy, s.s * 1.23, t, {gaze: 0.12});
+      }
+    } else if (s.key === "galadriel") {
+      const ga = drawActor(ctx, cast.galadriel, {
+        shot: "portrait", bodyH: 520, t,
+        x: s.cx, y: s.cy + s.ph * 0.06, scale: s.s, facing: 1,
+        turn: 0.12, gazeX: 0.04, gazeY: 0.0, expression: "tender",
+        light: { angle: 0.35, strength: 0.40, key: "#f2f8ff", shadow: "#2a303c" },
+      });
+      drawGaladrielSignature(ctx, ga, s.s, 1, 0.12, t, { intense: 0.35, gazeX: 0.04 });
+    } else if (s.key === "aragorn") {
+      const aa = drawActor(ctx, cast.aragorn, {
+        shot: "portrait", bodyH: 520, t,
+        x: s.cx, y: s.cy + s.ph * 0.05, scale: s.s, facing: 1,
+        turn: 0.14, gazeX: 0.04, gazeY: 0.0, expression: "serious",
+        light: { angle: 0.35, strength: 0.45, key: "#ffeaa8", shadow: "#1b1d19" },
+      });
+      drawAragornSignature(ctx, aa, s.s, 1, 0.14, t, { intense: 0.5, gazeX: 0.04 });
+    } else if (s.key === "frodo" || s.key === "sam") {
+      const isSam = s.key === "sam";
+      const fa = drawActor(ctx, cast[s.key], {
+        shot: "portrait", bodyH: 480, t,
+        x: s.cx, y: s.cy + s.ph * 0.04, scale: s.s, facing: 1,
+        turn: 0.14, gazeX: 0.08, gazeY: 0.0, expression: "serious",
+        light: { angle: 0.35, strength: 0.42, key: "#ffe6b8", shadow: "#2b201a" },
+      });
+      if (isSam) {
+        drawSamWardrobe(ctx, fa, s.s, 1);
+      } else {
+        ctx.save();
+        ctx.translate(fa.chest.x, fa.head.y + 84 * s.s);
+        ctx.scale(s.s, s.s);
+        ctx.fillStyle = "#304434";
+        ctx.beginPath(); ctx.moveTo(-42, -10); ctx.lineTo(-92, 46); ctx.lineTo(-96, 320); ctx.lineTo(96, 320); ctx.lineTo(92, 46); ctx.lineTo(42, -10); ctx.quadraticCurveTo(0, 26, -42, -10); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#120E10"; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = "#4A3423";
+        ctx.beginPath(); ctx.moveTo(-36, -6); ctx.lineTo(0, 62); ctx.lineTo(36, -6); ctx.lineTo(52, 320); ctx.lineTo(-52, 320); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#E8DEC8";
+        ctx.beginPath(); ctx.moveTo(-26, -12); ctx.lineTo(0, 36); ctx.lineTo(26, -12); ctx.lineTo(14, -18); ctx.lineTo(0, 10); ctx.lineTo(-14, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(fa.head.x, fa.head.y + 24 * s.s);
+      ctx.scale(s.s, s.s);
+      drawPainterlyEyes(ctx, 0.14, { intense: 0.25, gazeX: 0.08, skin: isSam ? "#E5B992" : "#E4C0A0" });
+      ctx.restore();
+    } else {
+      const lord = s.key === "gandalfLord";
+      const ga = drawActor(ctx, cast[s.key], {
+        shot: "portrait", bodyH: 520, t,
+        x: s.cx, y: s.cy + s.ph * 0.08, scale: s.s, facing: 1,
+        turn: 0.14, gazeX: 0.04, gazeY: 0.0, expression: lord ? "tender" : "serious",
+        light: { angle: 0.35, strength: 0.45, key: "#ffeaa8", shadow: "#241b1e" },
+      });
+      drawGandalfSignature(ctx, ga, s.s, 1, 0.14, t, {
+        lord, hat: !lord, halo: lord, softFace: lord, intense: 0.55, gazeX: 0.04, beardFlow: 0.92,
+      });
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = "#C79A4B";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(px, py, s.pw, s.ph);
+
+    st.drawText(s.label, s.cx, py + s.ph + (isPortrait ? 18 : 20), {
+      size: isPortrait ? 15 : 15,
+      weight: 700,
+      family: "Inter, -apple-system, sans-serif",
+      color: "#E8BF62",
+      align: "center",
+      baseline: "middle",
+    });
+  }
+});
+</script>
+</body>
+</html>

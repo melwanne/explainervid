@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The Bastion · shield study</title>
+<body style="margin:0;background:#130f19">
+<script type="module">
+import {ExplainerStage} from '../runtime/stage.js';
+import {createCast,drawActor} from '../runtime/taisho-rig.js';
+import {createBrace} from '../runtime/taisho-brace.js';
+import {drawInkMaterial} from '../runtime/taisho-materials.js';
+import {drawBastion} from '../runtime/taisho-bastion.js';
+
+const st=new ExplainerStage({id:'bastion',title:'The Bastion',duration:6,fps:30,stableCanvas:true});
+const {sentry}=createCast({sentry:{role:'Gate sentry',purpose:'Block a flaming bolt before it reaches the line',
+  hair:'#392431',hairHi:'#ad7150',tunic:'#305052',cloak:'#842d26',skin:'#ca885e',eyeCol:'#668984'}});
+const impact=3, ink={strength:.82,seed:4};
+const shield=new Path2D('M-45 -59 Q-8 -93 41 -74 L55 5 Q52 67 3 102 Q-47 71 -49 18 Z');
+let brace,layout;
+st.start(t=>{
+  const {ctx:c,W,H,safe,isPortrait}=st;
+  const floor=safe.bottom-.05*safe.h,k=Math.min(safe.w/355,safe.h/455);
+  if(layout!==W){
+    layout=W;
+    brace=createBrace({impact,x:W/2-56*k,y:floor,scale:k});
+  }
+  const pose=brace(t),dt=t-impact;
+  drawBastion(c,{W,H,t,impact,floor,pan:36*t});
+  const light={angle:-.24+.18*Math.sin(t),strength:.52};
+  const look={...pose,light,materials:ink,engraving:{strength:.39,seed:4}};
+  if(t<1.94 || t>=4.62){
+    const scale=Math.min(safe.w/140,safe.h/185)*(t<2?1:1.08);
+    drawActor(c,sentry,{...look,shot:'portrait',x:W*(isPortrait?.47:.42),y:H*.47+scale*25,scale});
+    return;
+  }
+  const {rightHand}=drawActor(c,sentry,look);
+  c.save();c.translate(rightHand.x,rightHand.y);c.scale(k,k);c.rotate(pose.roll);
+  c.fillStyle='#4c6070';c.fill(shield);
+  drawInkMaterial(c,shield,{x:-50,y:-83,w:106,h:186},'steel',{...ink,angle:light.angle-pose.roll});
+  c.strokeStyle='#1a101b';c.lineWidth=8;c.stroke(shield);
+  c.strokeStyle='#c09253';c.lineWidth=3;c.stroke(shield);
+  c.fillStyle='#db9a52';c.fill(new Path2D('M0 -58 L25 4 L3 76 L-23 3 Z'));
+  c.fillStyle='#1d2133';c.fill(new Path2D('M0 -41 L15 4 L3 54 L-14 3 Z'));
+  // The shaft embeds at the same shield-local point and rides the recoil.
+  if(dt<0){
+    c.restore();c.save();
+    const hit=brace(impact);
+    c.translate(hit.targets.rightHand.x,hit.targets.rightHand.y);
+    c.scale(k,k);c.rotate(hit.roll);
+  }
+  c.translate(18,-18);c.rotate(-.35);
+  c.translate(Math.max(0,-dt)*1160,0);
+  c.fillStyle='#240e16';c.fillRect(0,-4,144,8);c.fillStyle='#f47738';c.fillRect(0,-4,144,3);
+  c.fillStyle='#ffe797';c.fill(new Path2D('M0 0 L27 -10 L20 0 L27 10 Z M111 0 L128 -12 L152 -12 L144 0 L152 12 L128 12 Z'));
+  if(dt>=0 && dt<.42){
+    c.globalAlpha*=1-dt/.42;c.fillStyle='#fff5bf';
+    for(let i=0;i<16;i++){
+      c.rotate(2.4);c.fillRect(dt*(130+i*21),-1.6,24-i,3.2);
+    }
+  }
+  c.restore();
+});
+</script>

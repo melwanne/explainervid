@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: explainer-studio
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "4173"
+      - key: RENDER_PROFILE
+        value: "economy"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: STUDIO_PASSWORD
+        sync: false
+      # Optional, for the Story tab. Without a key it uses the free voice.
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_VOICE
+        sync: false

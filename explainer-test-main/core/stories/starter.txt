@@ -1,0 +1,23 @@
+# Each scene is one picture and the words spoken over it. Copy a scene to add another.
+# Every choice is listed in core/stories/choices.txt
+
+Title: My short
+Description: Two or three sentences to post with the video.
+Style: rough brush
+
+Scene 1
+  Shot:       medium
+  Character:  Sam
+  Background: village
+  Action:     raises hand to refuse
+  Mood:       serious
+  Words:      Sam could have taken the Ring.
+
+Scene 2
+  Shot:       two people
+  Character:  Frodo
+  With:       Sam
+  Background: mount doom
+  Action:     bows head
+  Mood:       pained
+  Words:      He gave it back to his friend instead.

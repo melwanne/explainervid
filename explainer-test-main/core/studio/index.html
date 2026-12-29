@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>Explainer Studio</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --text: #fbf7ee;
+    --muted: rgba(251, 247, 238, .74);
+    --lamp: #ffd98a;           /* the one accent: lit windows in the artwork */
+    --ink: #1d1405;
+    --bad: #ffb3a1;
+    --glass: rgba(13, 16, 28, .56);
+    --well: rgba(4, 6, 14, .36);
+    --line: rgba(255, 255, 255, .15);
+    --rim: inset 0 1px 0 rgba(255, 255, 255, .42), inset 1px 0 0 rgba(255, 255, 255, .13),
+      inset -1px 0 0 rgba(255, 255, 255, .09), inset 0 -1px 0 rgba(255, 255, 255, .12);
+    --ease: cubic-bezier(.3, 1.25, .5, 1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html { background: #0b1026; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+  a { color: var(--lamp); }
+
+  /* The project's own painted places, one behind each tab */
+  .place { position: fixed; inset: 0; z-index: -1; background: center / cover; opacity: 0; transition: opacity .7s; }
+  .place::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(6, 8, 18, .62), rgba(6, 8, 18, .12) 38%, rgba(6, 8, 18, .4)); }
+  body[data-tab="create"] .place-create, body[data-tab="story"] .place-story,
+  body[data-tab="library"] .place-library, body[data-tab="settings"] .place-settings { opacity: 1; }
+  /* Mirrored, so the moon is clear of the title */
+  .place-create { transform: scaleX(-1); background-position: 33% center; }
+  body[data-tab="create"] .place-create { background-image: url(/core/studio/backdrops/rocky-hills.webp); }
+  body[data-tab="story"] .place-story { background-image: url(/core/studio/backdrops/village.webp); }
+  body[data-tab="library"] .place-library { background-image: url(/core/studio/backdrops/harbor.webp); }
+  body[data-tab="settings"] .place-settings { background-image: url(/core/studio/backdrops/dead-marshes.webp); }
+
+  .glass, .card, .project-card {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(26px) saturate(1.7);
+    backdrop-filter: blur(26px) saturate(1.7);
+    box-shadow: var(--rim), 0 18px 50px rgba(0, 0, 0, .3);
+  }
+
+  header { display: flex; align-items: center; justify-content: space-between; min-height: 76px; max-width: 1120px; margin: 0 auto; padding: 14px 20px; }
+  header h1 { margin: 0; font-size: 17px; font-weight: 600; text-shadow: 0 1px 12px rgba(0, 0, 0, .5); }
+  main { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .title { margin: 4px 4px 18px; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; text-shadow: 0 2px 22px rgba(0, 0, 0, .5); }
+  .columns { display: grid; gap: 16px; align-items: start; }
+  .card, .project-card { border-radius: 28px; padding: 20px; min-width: 0; }
+
+  label, .label { display: block; margin: 20px 2px 8px; font-size: 15px; font-weight: 600; }
+  .card > :first-child { margin-top: 0; }
+  .hint, .meta-line, .status-detail { font-size: 14px; color: var(--muted); margin: 8px 2px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; }
+
+  input, select, textarea {
+    width: 100%;
+    color: var(--text);
+    background-color: var(--well);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 14px;
+    font: inherit;
+  }
+  select { appearance: none; padding-right: 40px; text-overflow: ellipsis; background-repeat: no-repeat; background-position: right 15px center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fbf7ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); }
+  option { background: #161a28; }
+  textarea { display: block; min-height: 96px; resize: vertical; }
+  ::placeholder { color: rgba(251, 247, 238, .6); }
+  :focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+  .check { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; cursor: pointer; }
+  .check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--lamp); }
+
+  button, .btn-secondary { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .btn, .btn-secondary { border: 0; border-radius: 999px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: transform .3s var(--ease), background-color .2s; }
+  .btn { width: 100%; min-height: 52px; margin-top: 22px; padding: 12px 22px; color: var(--ink); background: var(--lamp); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -2px 6px rgba(150, 84, 0, .25), 0 8px 26px rgba(0, 0, 0, .28); }
+  .btn-secondary { min-height: 44px; padding: 8px 17px; font-size: 15px; background: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28); }
+  .btn-secondary.lead { color: var(--ink); background: var(--lamp); }
+  .btn:active, .btn-secondary:active { transform: scale(.97); }
+  .btn:disabled, .btn-secondary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--well); box-shadow: inset 0 1px 4px rgba(0, 0, 0, .35); }
+  .seg button { border: 0; border-radius: 999px; min-height: 44px; padding: 6px 10px; font-size: 15px; font-weight: 600; background: none; color: var(--muted); transition: background-color .25s; }
+  .seg button.active { color: var(--text); background: rgba(255, 255, 255, .2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 10px rgba(0, 0, 0, .25); }
+
+  .suggest-list { flex-direction: column; margin-top: 14px; border-radius: 18px; overflow: hidden; background: var(--well); }
+  .suggest-item { text-align: left; width: 100%; border: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; background: none; }
+  .suggest-item:last-child { border-bottom: 0; }
+  .suggest-item.selected { background: rgba(255, 217, 138, .2); }
+  .suggest-item:focus-visible { outline-offset: -3px; }
+  .suggest-title { display: block; font-weight: 600; }
+  .suggest-hook { display: block; font-size: 14px; color: var(--muted); }
+
+  #jobPanel { margin-top: 20px; }
+  .progress-wrap { margin: 12px 0; height: 8px; border-radius: 99px; background: var(--well); overflow: hidden; }
+  .progress-bar { height: 100%; width: 0; border-radius: 99px; background: var(--lamp); transition: width .35s; }
+  .time { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 10px 2px; }
+  .log-box { padding: 12px 14px; border-radius: 16px; background: var(--well); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; max-height: 190px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  #storyText { min-height: 440px; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .problem { color: var(--bad); white-space: pre-wrap; margin: 14px 2px 0; }
+  .sheet-img { display: block; width: 100%; border-radius: 16px; margin-top: 14px; }
+
+  #projectsList { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
+  .project-card h3 { margin: 0; font-size: 18px; line-height: 1.3; flex: 1; overflow-wrap: anywhere; }
+  .project-card video { display: block; width: 100%; aspect-ratio: 9 / 16; max-height: 62vh; border-radius: 18px; background: #000; margin: 14px 0; }
+  .project-card video.wide { aspect-ratio: 16 / 9; }
+  .status { flex: none; font-size: 14px; font-weight: 600; line-height: 1.7; }
+  .status-rendering, .status-draft { color: var(--lamp); }
+  .status-terminated { color: var(--bad); }
+  .copy-block { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px 14px; margin: 0 0 10px; border-radius: 16px; background: var(--well); font-size: 14px; }
+
+  .bottom-nav { position: fixed; z-index: 30; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); translate: -50% 0; width: min(400px, calc(100vw - 28px)); height: 66px; padding: 5px; border-radius: 33px;
+    display: grid; grid-template-columns: repeat(4, 1fr); isolation: isolate; background: rgba(13, 16, 28, .64); -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6); }
+  .bottom-nav.lens { -webkit-backdrop-filter: url(#lens) blur(5px) saturate(1.6); backdrop-filter: url(#lens) blur(5px) saturate(1.6); }
+  .bottom-nav button { border: 0; background: none; border-radius: 28px; padding: 0; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .bottom-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .bottom-nav button.active { color: var(--lamp); }
+  /* A droplet that slides under the chosen tab */
+  .drop { position: absolute; z-index: -1; top: 5px; left: 5px; width: calc((100% - 10px) / 4); height: 56px; border-radius: 28px; background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(255, 255, 255, .12); transition: translate .5s var(--ease); }
+  body[data-tab="story"] .drop { translate: 100% 0; }
+  body[data-tab="library"] .drop { translate: 200% 0; }
+  body[data-tab="settings"] .drop { translate: 300% 0; }
+
+  .toast { position: fixed; z-index: 50; top: 18px; left: 50%; translate: -50% 0; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 24px; font-size: 15px; font-weight: 600; display: none; }
+
+  @media (min-width: 900px) {
+    body { padding-bottom: 48px; }
+    main { padding: 0 20px; }
+    .title { margin-top: 20px; font-size: 44px; }
+    .card { padding: 26px; }
+    #tab-create .columns { grid-template-columns: 1.15fr 1fr; }
+    #tab-story .columns:not(:has(#storySheet[hidden])) { grid-template-columns: 1fr 1fr; }
+    #tab-story .columns:has(#storySheet[hidden]), #tab-settings .card { max-width: 680px; }
+    .bottom-nav { top: 14px; bottom: auto; height: 58px; border-radius: 29px; width: 460px; }
+    .bottom-nav button { flex-direction: row; gap: 7px; font-size: 14px; border-radius: 24px; }
+    .bottom-nav svg { width: 20px; height: 20px; }
+    .drop { height: 48px; border-radius: 24px; }
+    .toast { top: 86px; }
+    header { position: relative; min-height: 86px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-transparency: reduce) { :root { --glass: #141826; --well: #0a0d17; } .bottom-nav, .bottom-nav.lens { background: #141826; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+</style>
+</head>
+<body data-tab="create">
+<div class="place place-create"></div><div class="place place-story"></div><div class="place place-library"></div><div class="place place-settings"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB" primitiveUnits="userSpaceOnUse"><feImage id="lensMap" x="0" y="0" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+<header>
+  <h1>Explainer Studio</h1>
+  <button class="btn-secondary glass" id="keyBadge" type="button" onclick="switchTab('settings')" hidden>Add Gemini key</button>
+</header>
+<div id="toast" class="toast glass" role="status"></div>
+
+<main>
+  <!-- STORY TAB -->
+  <section id="tab-story" class="tab">
+    <h2 class="title">Story</h2>
+    <div class="columns">
+      <div class="card">
+        <label for="storyText">Your story</label>
+        <p class="hint">Uses the same drawings, voice and approval as the command line. <a href="/core/stories/choices.txt" target="_blank">See every choice</a></p>
+        <textarea id="storyText" spellcheck="false" aria-describedby="storyProblem"></textarea>
+        <div class="row" style="margin-top:12px;">
+          <button id="storyNewBtn" class="btn-secondary" type="button">New story</button>
+          <span id="storySaved" class="hint" style="margin:0;"></span>
+        </div>
+        <p id="storyProblem" class="problem" role="alert" hidden></p>
+        <button id="storySheetBtn" class="btn" type="button">Make sample sheet</button>
+        <div id="storyJob"></div>
+      </div>
+      <div id="storySheet" class="card" hidden>
+        <div class="label">Sample sheet</div>
+        <p id="storySheetInfo" class="hint"></p>
+        <a id="storySheetLink" target="_blank"><img id="storySheetImg" class="sheet-img" alt="Sample sheet: the script and two pictures for each scene"></a>
+        <p id="storyStale" class="hint" hidden>You changed the story. Make a new sample sheet before the video.</p>
+        <button id="storyMakeBtn" class="btn" type="button">Approve and make video</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREATE TAB -->
+  <section id="tab-create" class="tab active">
+    <h2 class="title">New video</h2>
+    <div class="columns">
+      <div class="card">
+        <label for="topic">What is it about?</label>
+        <textarea id="topic" placeholder="Black holes, why airlines overbook, Avengers Doomsday"></textarea>
+        <div class="row" style="margin-top:12px;">
+          <button id="suggestTitlesBtn" class="btn-secondary" type="button">Suggest titles</button>
+        </div>
+        <div id="titleSuggestions" class="suggest-list" style="display:none;"></div>
+
+        <div class="row between" style="margin-top:20px;">
+          <label for="customNarration" style="margin:0 2px;">Script</label>
+          <span id="scriptStats" class="time"></span>
+        </div>
+        <textarea id="customNarration" style="min-height:168px; margin-top:8px;" placeholder="Leave this empty to have it written for you."></textarea>
+        <div class="row" style="margin-top:12px;">
+          <button id="previewScriptBtn" class="btn-secondary" type="button">Write a draft</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Shape</div>
+        <div class="seg" id="aspectSeg">
+          <button type="button" data-val="9:16" class="active">Short, 9:16</button>
+          <button type="button" data-val="16:9">Wide, 16:9</button>
+        </div>
+        <label for="styleSelect">Style</label>
+        <select id="styleSelect"></select>
+        <div class="label">Artwork</div>
+        <div class="seg" id="renderModeSeg">
+          <button type="button" data-val="procedural" class="active">Drawn in code</button>
+          <button type="button" data-val="illustrated">AI illustrations</button>
+        </div>
+        <p id="renderModeHint" class="hint">Free, with no limit on videos.</p>
+        <label for="voiceSelect">Voice</label>
+        <select id="voiceSelect"></select>
+        <label for="rateSelect">Speaking speed</label>
+        <select id="rateSelect">
+          <option value="+0%">Normal</option>
+          <option value="+8%" selected>A little faster (+8%)</option>
+          <option value="+12%">Faster (+12%)</option>
+          <option value="+15%">Fastest (+15%)</option>
+        </select>
+        <button id="generateBtn" class="btn" type="button">Make video</button>
+        <p id="qualityHint" class="hint" style="text-align:center;"></p>
+        <div id="createJob"></div>
+        <div id="jobPanel" style="display:none;">
+          <div class="row between">
+            <strong id="jobStep">Starting...</strong>
+            <span class="time"><span id="jobElapsed">0s</span>, <span id="jobPct">0%</span></span>
+          </div>
+          <div class="progress-wrap"><div id="jobBar" class="progress-bar"></div></div>
+          <details id="jobDetails"><summary>Details<span id="jobMemory"></span></summary><div id="jobLogs" class="log-box"></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIBRARY TAB -->
+  <section id="tab-library" class="tab">
+    <h2 class="title">Videos</h2>
+    <div class="row between" style="margin-bottom:16px;">
+      <label class="btn-secondary glass check" style="margin:0; align-items:center;"><input type="checkbox" id="includeWorkspace" style="margin:0;" onchange="loadProjects()"> Show examples</label>
+      <button class="btn-secondary glass" type="button" onclick="loadProjects()">Refresh</button>
+    </div>
+    <div id="projectsList"></div>
+  </section>
+
+  <!-- SETTINGS TAB -->
+  <section id="tab-settings" class="tab">
+    <h2 class="title">Settings</h2>
+    <div class="card">
+      <label for="apiKeyInput">Gemini API key</label>
+      <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off">
+      <p class="hint">Leave this empty if the server already has <code>GEMINI_API_KEY</code>. A key entered here is saved in this browser and sent to this Studio when you use AI.</p>
+      <label for="modelSelect">Gemini model</label>
+      <select id="modelSelect">
+        <option value="gemini-3.5-flash" selected>Flash (recommended)</option>
+        <option value="gemini-3.5-pro">Pro (best quality)</option>
+        <option value="gemini-3.5-flash-lite">Flash Lite (fastest)</option>
+      </select>
+      <label class="check"><input id="visualCritiqueInput" type="checkbox" checked><span>Let Gemini look at five frames and fix problems before the final video</span></label>
+      <button class="btn" type="button" onclick="saveSettings()">Save</button>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav glass" aria-label="Main">
+  <span class="drop"></span>
+  <button type="button" class="active" data-tab="create" onclick="switchTab('create', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create</button>
+  <button type="button" data-tab="story" onclick="switchTab('story', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zm0 0v13"/></svg>Story</button>
+  <button type="button" data-tab="library" onclick="switchTab('library', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>Videos</button>
+  <button type="button" data-tab="settings" onclick="switchTab('settings', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9m5 0h2M4 16h2m5 0h9"/><circle cx="15.5" cy="8" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></svg>Settings</button>
+</nav>
+
+<script>
+let selectedAspect = "9:16";
+let selectedRenderMode = "procedural";
+let appConfig = null;
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 1800);
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(`${label} copied!`);
+  } catch {
+    showToast("Select & copy manually");
+  }
+}
+
+function switchTab(name, btn) {
+  document.body.dataset.tab = name;
+  document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
+  document.getElementById(`tab-${name}`).classList.add("active");
+  document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  else document.querySelector(`.bottom-nav button[data-tab="${name}"]`)?.classList.add("active");
+  if (name === "library") loadProjects();
+}
+
+document.querySelectorAll("#aspectSeg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#aspectSeg button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedAspect = btn.dataset.val;
+  });
+});
+
+function saveSettings() {
+  localStorage.setItem("studio_gemini_key", document.getElementById("apiKeyInput").value.trim());
+  localStorage.setItem("studio_gemini_model", document.getElementById("modelSelect").value);
+  localStorage.setItem("studio_visual_critique", document.getElementById("visualCritiqueInput").checked ? "1" : "0");
+  updateKeyBadge();
+  showToast("Settings saved");
+}
+
+function updateKeyBadge() {
+  const hasKey = (appConfig && appConfig.hasServerGeminiKey) || Boolean(localStorage.getItem("studio_gemini_key"));
+  document.getElementById("keyBadge").hidden = hasKey;
+}
+
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+
+function getSelectedModel() {
+  const sel = document.getElementById("modelSelect");
+  const saved = localStorage.getItem("studio_gemini_model");
+  const validValues = Array.from(sel.options).map(o => o.value);
+  if (saved && validValues.includes(saved)) return saved;
+  if (saved) localStorage.setItem("studio_gemini_model", DEFAULT_GEMINI_MODEL);
+  return DEFAULT_GEMINI_MODEL;
+}
+
+function getVisualCritiqueEnabled() {
+  const saved = localStorage.getItem("studio_visual_critique");
+  return saved === null ? true : saved === "1";
+}
+
+async function init() {
+  document.getElementById("apiKeyInput").value = localStorage.getItem("studio_gemini_key") || "";
+  document.getElementById("modelSelect").value = getSelectedModel();
+  document.getElementById("visualCritiqueInput").checked = getVisualCritiqueEnabled();
+
+  const resp = await fetch("/api/config");
+  appConfig = await resp.json();
+  document.getElementById('qualityHint').textContent = `${appConfig.renderQuality}, ${appConfig.renderFps} frames a second`;
+  updateKeyBadge();
+
+  const styleSel = document.getElementById("styleSelect");
+  styleSel.innerHTML = appConfig.styles
+    .map(s => `<option value="${s.id}">${s.title} (${s.id})</option>`)
+    .join("");
+  styleSel.value = appConfig.defaultStyle;
+
+  const voiceSel = document.getElementById("voiceSelect");
+  voiceSel.innerHTML = appConfig.voices
+    .map(v => `<option value="${v.id}">${v.label}</option>`)
+    .join("");
+  voiceSel.value = appConfig.defaultVoice;
+
+  await openSavedStory();
+  await resumeLatestJob();
+}
+
+let activePollId = null;
+let elapsedTimer = null;
+let currentJobMeta = null;
+
+function formatElapsed(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return mins > 0 ? `${mins}m ${String(secs).padStart(2, "0")}s` : `${secs}s`;
+}
+
+function updateElapsedDisplay() {
+  if (!currentJobMeta) return;
+  const endMs = currentJobMeta.finishedAt || Date.now();
+  const startMs = currentJobMeta.createdAt || endMs;
+  document.getElementById("jobElapsed").textContent = formatElapsed(endMs - startMs);
+}
+
+function stopElapsedTimer() {
+  if (elapsedTimer) {
+    clearInterval(elapsedTimer);
+    elapsedTimer = null;
+  }
+}
+
+function renderJobState(job) {
+  currentJobMeta = job;
+  const panel = document.getElementById("jobPanel");
+  panel.style.display = "block";
+  document.getElementById("jobStep").textContent = job.step || job.status;
+  document.getElementById("jobMemory").textContent = job.sampledPeakMiB ? `, ${job.sampledPeakMiB} MiB memory at most` : "";
+  if (job.status === "error") document.getElementById("jobDetails").open = true;
+  document.getElementById("jobPct").textContent = `${job.progress || 0}%`;
+  document.getElementById("jobBar").style.width = `${job.progress || 0}%`;
+  updateElapsedDisplay();
+  if (job.status === "running") {
+    if (!elapsedTimer) elapsedTimer = setInterval(updateElapsedDisplay, 1000);
+  } else {
+    stopElapsedTimer();
+  }
+  const logsEl = document.getElementById("jobLogs");
+  logsEl.textContent = (job.logs || []).join("\n");
+  logsEl.scrollTop = logsEl.scrollHeight;
+}
+
+function showJobIn(place) {
+  document.getElementById(place).append(document.getElementById("jobPanel"));
+}
+
+async function pollJob(jobId, onDone) {
+  localStorage.setItem("studio_last_job_id", jobId);
+  activePollId = jobId;
+  const panel = document.getElementById("jobPanel");
+  panel.style.display = "block";
+  while (activePollId === jobId) {
+    const resp = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`);
+    if (!resp.ok) {
+      stopElapsedTimer();
+      localStorage.removeItem("studio_last_job_id");
+      document.getElementById("jobStep").textContent = `Job status unavailable (HTTP ${resp.status})`;
+      const logsEl = document.getElementById("jobLogs");
+      logsEl.textContent += `\n[Studio] Job lookup returned HTTP ${resp.status}. Check Videos and server logs before retrying.`;
+      showToast("Can't check this job. Look in Videos.");
+      return;
+    }
+    const job = await resp.json();
+    renderJobState(job);
+
+    if (job.status === "done") {
+      showToast(job.kind === "sheet" ? "Sample sheet ready" : "Video ready");
+      if (onDone) onDone(job);
+      return;
+    }
+    if (job.status === "error") {
+      showToast("The video failed. See the details.");
+      return;
+    }
+    await new Promise(r => setTimeout(r, 1500));
+  }
+}
+
+async function resumeLatestJob() {
+  try {
+    const resp = await fetch("/api/jobs");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const list = data.jobs || [];
+    const savedId = localStorage.getItem("studio_last_job_id");
+    const running = list.find(j => j.status === "running");
+    const saved = list.find(j => j.id === savedId);
+    const target = saved?.status === 'queued' ? saved : running || saved;
+    if (!target) return;
+
+    if (["sheet", "story"].includes(target.kind)) {
+      if (target.status === "running" || target.status === "queued") await watchStoryJob(target.id, target.kind, target.projectId);
+      return;
+    }
+    renderJobState(target);
+    if (target.status === "running" || target.status === 'queued') {
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      try {
+        await pollJob(target.id, () => switchTab("library"));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  } catch {}
+}
+
+document.getElementById("suggestTitlesBtn").addEventListener("click", async () => {
+  const keyword = document.getElementById("topic").value.trim();
+  if (!keyword) return showToast("Enter a keyword first");
+  const btn = document.getElementById("suggestTitlesBtn");
+  const box = document.getElementById("titleSuggestions");
+  const origLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Suggesting...";
+  try {
+    const resp = await fetch("/api/suggest-titles", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-gemini-api-key": localStorage.getItem("studio_gemini_key") || "",
+      },
+      body: JSON.stringify({
+        keyword,
+        aspect: selectedAspect,
+        style: document.getElementById("styleSelect").value,
+        model: getSelectedModel(),
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      alert(data.error || "Failed to suggest titles");
+      return;
+    }
+    const items = data.titles || [];
+    if (!items.length) {
+      showToast("No suggestions returned");
+      return;
+    }
+    box.innerHTML = "";
+    box.style.display = "flex";
+    for (const item of items) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "suggest-item";
+      el.innerHTML = `<span class="suggest-title">${escapeHtml(item.title)}</span>${item.hook ? `<span class="suggest-hook">${escapeHtml(item.hook)}</span>` : ""}`;
+      el.addEventListener("click", () => {
+        document.getElementById("topic").value = item.title;
+        box.querySelectorAll(".suggest-item").forEach(b => b.classList.remove("selected"));
+        el.classList.add("selected");
+      });
+      box.appendChild(el);
+    }
+  } catch (err) {
+    alert(err.message || "Failed to suggest titles");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origLabel;
+  }
+});
+
+function updateScriptStats() {
+  const text = document.getElementById("customNarration").value.trim();
+  const stats = document.getElementById("scriptStats");
+  if (!text) {
+    stats.textContent = "";
+    return;
+  }
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const estSec = Math.round(words / 2.7);
+  stats.textContent = `${words} words, about ${estSec}s`;
+}
+
+document.getElementById("customNarration").addEventListener("input", updateScriptStats);
+
+document.getElementById("previewScriptBtn").addEventListener("click", async () => {
+  const topic = document.getElementById("topic").value.trim();
+  if (!topic) return showToast("Enter a topic first");
+  const btn = document.getElementById("previewScriptBtn");
+  const origLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Writing script...";
+  try {
+    const resp = await fetch("/api/preview-script", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-gemini-api-key": localStorage.getItem("studio_gemini_key") || "",
+      },
+      body: JSON.stringify({
+        topic,
+        aspect: selectedAspect,
+        style: document.getElementById("styleSelect").value,
+        model: getSelectedModel(),
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      alert(data.error || "Failed to generate script preview");
+      return;
+    }
+    const ta = document.getElementById("customNarration");
+    ta.value = data.narration || "";
+    updateScriptStats();
+    ta.focus();
+    showToast("Draft ready to edit");
+  } catch (err) {
+    alert(err.message || "Failed to generate script preview");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origLabel;
+  }
+});
+
+document.querySelectorAll("#renderModeSeg button").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#renderModeSeg button").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    selectedRenderMode = b.dataset.val;
+    const hint = document.getElementById("renderModeHint");
+    if (hint) {
+      hint.textContent = selectedRenderMode === "illustrated"
+        ? "Gemini paints 6 or 7 pictures, which are then animated. Uses your Gemini image quota."
+        : "Free, with no limit on videos.";
+    }
+  });
+});
+
+// STORY TAB. The text is also kept in this browser, because a free host forgets its files when it restarts.
+let storyId = localStorage.getItem("studio_story_id");
+let storyShown = null;
+const storyEl = name => document.getElementById(`story${name}`);
+
+function showStoryProblem(message) {
+  storyEl("Problem").textContent = message || "";
+  storyEl("Problem").hidden = !message;
+}
+
+function setStoryId(id) {
+  storyId = id;
+  if (id) localStorage.setItem("studio_story_id", id);
+  else localStorage.removeItem("studio_story_id");
+  storyEl("Saved").textContent = id ? `Project: ${id}` : "";
+}
+
+function checkStoryStale() {
+  const stale = Boolean(storyShown) && storyEl("Text").value.trim() !== storyShown.text.trim();
+  storyEl("Stale").hidden = !stale;
+  storyEl("MakeBtn").disabled = stale;
+}
+
+function showStorySheet(info) {
+  storyShown = info?.sheet ? info : null;
+  storyEl("Sheet").hidden = !storyShown;
+  if (!storyShown) return;
+  const { sheet } = storyShown;
+  storyEl("SheetInfo").textContent = `${sheet.scenes} scenes, about ${sheet.duration.toFixed(1)} seconds. Voice: ${sheet.label}.` +
+    (sheet.usesCredits ? ` Approving sends ${sheet.characters} characters to your ElevenLabs account and uses its credits.` : "");
+  storyEl("SheetImg").src = sheet.url;
+  storyEl("SheetLink").href = sheet.url;
+  checkStoryStale();
+}
+
+async function newStory() {
+  setStoryId(null);
+  showStoryProblem("");
+  showStorySheet(null);
+  const resp = await fetch("/core/stories/starter.txt");
+  storyEl("Text").value = resp.ok ? await resp.text() : "";
+  localStorage.setItem("studio_story_text", storyEl("Text").value);
+}
+
+/** Reads a story from the server. Keeps the text in the box unless told to replace it. */
+async function loadStory(id, replaceText) {
+  const resp = await fetch(`/api/stories/${encodeURIComponent(id)}`, { cache: "no-store" });
+  if (!resp.ok) return false;
+  const info = await resp.json();
+  setStoryId(id);
+  if (replaceText) {
+    storyEl("Text").value = info.text;
+    localStorage.setItem("studio_story_text", info.text);
+  }
+  showStorySheet(info);
+  return true;
+}
+
+async function openSavedStory() {
+  const text = localStorage.getItem("studio_story_text");
+  if (!text) return newStory();
+  storyEl("Text").value = text;
+  if (storyId && !(await loadStory(storyId, false))) setStoryId(null);
+}
+
+async function editStory(id) {
+  switchTab("story");
+  showStoryProblem("");
+  if (!(await loadStory(id, true))) showStoryProblem("That story isn't on this server any more.");
+}
+
+async function watchStoryJob(jobId, kind, id) {
+  showJobIn("storyJob");
+  switchTab("story");
+  const buttons = [storyEl("SheetBtn"), storyEl("MakeBtn"), storyEl("NewBtn")];
+  buttons.forEach(b => { b.disabled = true; });
+  try {
+    await pollJob(jobId, () => { if (kind === "story") switchTab("library"); });
+    await loadStory(id, false);
+  } finally {
+    buttons.forEach(b => { b.disabled = false; });
+    checkStoryStale();
+  }
+}
+
+async function postStory(url, body) {
+  showStoryProblem("");
+  const resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await resp.json();
+  if (data.id) setStoryId(data.id);
+  if (resp.ok) return data;
+  showStoryProblem(data.error || "Something went wrong. Try again.");
+  return null;
+}
+
+storyEl("Text").addEventListener("input", () => {
+  localStorage.setItem("studio_story_text", storyEl("Text").value);
+  checkStoryStale();
+});
+storyEl("NewBtn").addEventListener("click", () => {
+  if (confirm("Start a new story? The text in this box will be replaced.")) newStory();
+});
+storyEl("SheetBtn").addEventListener("click", async () => {
+  const data = await postStory("/api/stories", { id: storyId, text: storyEl("Text").value });
+  if (data) await watchStoryJob(data.jobId, "sheet", data.id);
+});
+storyEl("MakeBtn").addEventListener("click", async () => {
+  if (!storyShown) return;
+  const id = storyId;
+  const data = await postStory(`/api/stories/${encodeURIComponent(id)}/make`, { code: storyShown.sheet.code });
+  if (data) await watchStoryJob(data.jobId, "story", id);
+});
+
+document.getElementById("generateBtn").addEventListener("click", async () => {
+  const topic = document.getElementById("topic").value.trim();
+  if (!topic) return showToast("Enter a topic first");
+  const btn = document.getElementById("generateBtn");
+  btn.disabled = true;
+  try {
+    const resp = await fetch("/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-gemini-api-key": localStorage.getItem("studio_gemini_key") || "",
+      },
+      body: JSON.stringify({
+        topic,
+        aspect: selectedAspect,
+        renderMode: selectedRenderMode,
+        style: document.getElementById("styleSelect").value,
+        voice: document.getElementById("voiceSelect").value,
+        rate: document.getElementById("rateSelect").value,
+        customNarration: document.getElementById("customNarration").value.trim(),
+        model: getSelectedModel(),
+        visualCritique: getVisualCritiqueEnabled(),
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      alert(data.error || "Failed to start job");
+      return;
+    }
+    showJobIn("createJob");
+    await pollJob(data.jobId, () => {
+      switchTab("library");
+    });
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function rerenderProject(projectId, aspect) {
+  const voice = document.getElementById("voiceSelect").value || "en-AU-WilliamMultilingualNeural";
+  const rate = document.getElementById("rateSelect").value || "+8%";
+  showToast(`Rendering ${aspect}...`);
+  showJobIn("createJob");
+  switchTab("create");
+  const resp = await fetch(`/api/projects/${encodeURIComponent(projectId)}/rerender`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ aspect, voice, rate }),
+  });
+  const data = await resp.json();
+  if (!resp.ok) return alert(data.error || "Re-render failed");
+  await pollJob(data.jobId, () => switchTab("library"));
+}
+
+// Fetch a video's first frame only when its card comes into view.
+const firstFrames = new IntersectionObserver(entries => {
+  for (const { isIntersecting, target } of entries) if (isIntersecting) {
+    target.preload = "metadata";
+    firstFrames.unobserve(target);
+  }
+});
+let libraryRefreshTimer = null;
+let libraryRequest = 0;
+
+function stopLibraryRefresh() {
+  if (libraryRefreshTimer) {
+    clearTimeout(libraryRefreshTimer);
+    libraryRefreshTimer = null;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function watchJobInCreate(jobId, storyProject) {
+  if (storyProject) return watchStoryJob(jobId, "story", storyProject);
+  showJobIn("createJob");
+  switchTab("create");
+  pollJob(jobId, () => switchTab("library"));
+}
+
+async function loadProjects(silent = false) {
+  const request = ++libraryRequest;
+  stopLibraryRefresh();
+  const list = document.getElementById("projectsList");
+  if (!silent) {
+    list.innerHTML = `<div class="card">Loading videos...</div>`;
+  }
+  const includeWorkspace = document.getElementById('includeWorkspace').checked;
+  const resp = await fetch(includeWorkspace ? '/api/projects?workspace=1' : '/api/projects', {cache:'no-store'});
+  const data = await resp.json();
+  if (request !== libraryRequest) return;
+  if (!data.projects.length) {
+    list.innerHTML = `<div class="card">No videos yet. Make one in Create or Story.</div>`;
+    return;
+  }
+  firstFrames.disconnect();
+  list.innerHTML = "";
+  let hasRendering = false;
+  for (const p of data.projects) {
+    const card = document.createElement("div");
+    card.className = "project-card";
+    const latestMp4 = p.mp4s[0];
+    const latestSrt = p.srts[0];
+    const status = p.renderStatus || (latestMp4 ? "succeeded" : "terminated");
+    if (status === "rendering") hasRendering = true;
+
+    const label = { rendering: `Rendering ${p.renderProgress ?? 0}%`, succeeded: "Ready", draft: "Sample sheet" }[status] || "Failed";
+    const empty = status === "rendering" ? "Your video is being made." : p.story ? "No video yet. Open the story to continue." : "No finished video. Make it again below.";
+    card.innerHTML = `
+      <div class="row between" style="align-items:flex-start; flex-wrap:nowrap;">
+        <h3>${escapeHtml(p.title)}</h3>
+        <span class="status status-${status}">${label}</span>
+      </div>
+      ${p.renderDetail ? `<div class="status-detail">${escapeHtml(p.renderDetail)}</div>` : ""}
+      ${latestMp4 ? `<video controls playsinline preload="none"${p.aspect === "16:9" ? ' class="wide"' : ""} src="${latestMp4.url}"></video>` : `<div class="meta-line">${empty}</div>`}
+      <div class="row">
+        ${p.activeJobId ? `<button class="btn-secondary lead" type="button" onclick="watchJobInCreate('${p.activeJobId}', ${p.story ? `'${p.id}'` : 'null'})">Watch progress</button>` : ""}
+        ${latestMp4 ? `<a class="btn-secondary lead" href="${latestMp4.downloadUrl}" download>Download, ${latestMp4.sizeMB} MB</a>` : ""}
+        ${p.story ? `<button class="btn-secondary" type="button" onclick="editStory('${p.id}')">Open story</button>` : ""}
+      </div>
+      <details>
+        <summary>More</summary>
+        <div class="row">
+          ${latestSrt ? `<a class="btn-secondary" href="${latestSrt.downloadUrl}" download>Subtitles</a>` : ""}
+          ${p.hasIndex ? `<a class="btn-secondary" href="${p.previewUrl}?aspect=${encodeURIComponent(p.aspect)}" target="_blank">Live preview</a>` : ""}
+          ${p.story ? "" : `
+          <button class="btn-secondary" type="button" onclick="rerenderProject('${p.id}', '9:16')">Remake 9:16</button>
+          <button class="btn-secondary" type="button" onclick="rerenderProject('${p.id}', '16:9')">Remake 16:9</button>`}
+        </div>
+        <div class="meta-line">${escapeHtml(p.style)}, ${escapeHtml(p.aspect)}, ${escapeHtml(p.voice)}${latestMp4 ? `<br>Finished ${new Date(latestMp4.mtime).toLocaleString()}` : ""}</div>
+        ${p.title ? `
+          <div class="label">Title</div>
+          <div class="copy-block">${escapeHtml(p.title)}</div>
+          <button class="btn-secondary" type="button" data-copy-title>Copy title</button>
+        ` : ""}
+        ${p.description ? `
+          <div class="label">Description</div>
+          <div class="copy-block">${escapeHtml(p.description)}</div>
+          <button class="btn-secondary" type="button" data-copy-desc>Copy description</button>
+        ` : ""}
+      </details>
+    `;
+    card.querySelector("[data-copy-title]")?.addEventListener("click", () => copyText(p.title, "Title"));
+    card.querySelector("[data-copy-desc]")?.addEventListener("click", () => copyText(p.description, "Description"));
+    list.appendChild(card);
+    const video = card.querySelector("video");
+    if (video) firstFrames.observe(video);
+  }
+
+  if (hasRendering && document.getElementById("tab-library").classList.contains("active")) {
+    // Wait while a card is open or a video is playing, so the refresh doesn't close it.
+    const refresh = () => {
+      const inUse = list.querySelector("details[open]") || [...list.querySelectorAll("video")].some(v => !v.paused);
+      if (inUse) libraryRefreshTimer = setTimeout(refresh, 4000);
+      else loadProjects(true);
+    };
+    libraryRefreshTimer = setTimeout(refresh, 4000);
+  }
+}
+
+/** Bends what passes under the edge of the navigation, like thick glass. Only Chromium can do this;
+ * other browsers keep the plain blur. Each pixel of the map says how far to shift, 128 being none. */
+function shapeLens() {
+  const nav = document.querySelector(".bottom-nav");
+  const w = nav.offsetWidth, h = nav.offsetHeight, r = h / 2, edge = 20;
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const c = canvas.getContext("2d"), img = c.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = x + .5 - Math.min(Math.max(x + .5, r), w - r), dy = y + .5 - r, d = Math.hypot(dx, dy) || 1;
+    const bend = Math.max(0, 1 - (r - d) / edge) ** 2, i = (y * w + x) * 4;
+    img.data[i] = 128 - 127 * Math.min(1, bend) * dx / d;
+    img.data[i + 1] = 128 - 127 * Math.min(1, bend) * dy / d;
+    img.data[i + 2] = 128; img.data[i + 3] = 255;
+  }
+  c.putImageData(img, 0, 0);
+  const map = document.getElementById("lensMap");
+  map.setAttribute("width", w); map.setAttribute("height", h); map.setAttribute("href", canvas.toDataURL());
+  nav.classList.add("lens");
+}
+if (navigator.userAgentData?.brands.some(b => b.brand === "Chromium")) {
+  shapeLens();
+  addEventListener("resize", shapeLens);
+}
+
+init();
+</script>
+</body>
+</html>

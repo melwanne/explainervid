@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>Aragorn in ink | before and after</title>
+<body style="margin:0;background:#181523"><script type="module">
+import {ExplainerStage} from '/core/runtime/stage.js';
+import {PRINT_CAST} from './lotr-print.js';
+import {ARAGORN_INK,drawAragornFrontInk} from './aragorn-front-ink.js';
+import {LOST} from '/core/runtime/taisho-lost-edge.js';
+import {drawPrintPerson,drawPrintGrain,PRINT_MOODS} from '/core/runtime/taisho-print.js';
+import {createPrintPerson} from '/core/runtime/taisho-story.js';
+
+// The current design beside the ink one. ?solo=1 shows the ink one alone; ?moods=1 shows him acting;
+// ?gestures=1 and 2 put him through the story gestures, arms and all; &only=1 to 6 fills the frame with one of them.
+const query=new URLSearchParams(location.search),solo=query.has('solo'),moods=query.has('moods'),part=Number(query.get('gestures'))||0,only=Number(query.get('only'))||0,CURRENT=PRINT_CAST.Aragorn;
+const st=new ExplainerStage({id:'aragorn-front-ink',title:document.title,duration:4,fps:30,stableCanvas:true});
+const acts=[['Gentle',PRINT_MOODS.gentle],['Shocked',PRINT_MOODS.shocked],['Pained',PRINT_MOODS.pained],['Looking left',{look:-1,gazeX:-.8}],['Blinking',{lid:0}],['Side view',{view:1}]];
+// Only on this page: stories here cast the ink Aragorn
+const gestures=[['raises hand to refuse'],['holds out an object',{object:'One Ring'}],['crosses arms'],['puts hand on heart'],['points'],['thinks'],
+  ['clasps hands',{mood:'gentle'}],['hides face'],['stays still',{view:1}],['stays still',{view:-1}],['points',{view:1}],['thinks',{view:-1}]]
+  .slice(part*6-6,part*6).filter((_,i)=>!only||i===only-1).map(([action,o])=>({label:action+(o?.view?', side view':''),person:createPrintPerson({name:'Aragorn',action,length:4,...o})}));
+st.start(t=>{
+  const {ctx:c,W,H}=st,tall=st.isPortrait,pose={t,look:.25*Math.sin(t*Math.PI/2)};
+  c.fillStyle=LOST.dark;c.fillRect(0,0,W,H);
+  if(part){
+    const cols=only?1:tall?2:3,w=W/cols,h=only?H:H/(6/cols),k=Math.min(w/1080,h/1500);
+    gestures.forEach(({label,person},i)=>{const x=i%cols*w,y=Math.floor(i/cols)*h;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x+w/2-540*k,y+h-1700*k);c.scale(k,k);person.draw(c,t,{});c.restore();st.drawText(label[0].toUpperCase()+label.slice(1),x+18,y+36,{align:'left',size:24,color:'#fff6e2'});});
+    drawPrintGrain(c,{W,H,strength:.6});return;
+  }
+  const cols=tall?2:3,cells=moods?acts.map(([name,act],i)=>[1,(i%cols)*W/cols,Math.floor(i/cols)*H/(6/cols),W/cols,H/(6/cols),name,{t,...act}]):solo?[[1,0,0,W,H,'',pose]]:tall?[[0,0,0,W,H/2,'Before',pose],[1,0,H/2,W,H/2,'After',pose]]:[[0,0,0,W/2,H,'Before',pose],[1,W/2,0,W/2,H,'After',pose]];
+  for(const [after,x,y,w,h,name,act] of cells){
+    c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+    c.fillStyle=after?LOST.dark:'#7a6f78';c.fillRect(x,y,w,h);
+    const k=solo&&tall?1.12:Math.min(w/1080,h/1350);
+    c.translate(x+w/2-540*k,solo&&tall?H*.1:y+h-1400*k);c.scale(k,k);
+    if(after) drawAragornFrontInk(c,act);else drawPrintPerson(c,CURRENT,act);
+    c.restore();
+    if(name) st.drawText(name,x+22,y+40,{align:'left',size:28,color:'#fff6e2'});
+  }
+  drawPrintGrain(c,{W,H,strength:.6});
+});
+</script>

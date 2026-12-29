@@ -1,0 +1,7 @@
+{
+  "name": "explainer-video",
+  "displayName": "Explainer Video Studio",
+  "version": "4.0.0",
+  "description": "Taisho-style 2D explainer videos and Shorts drawn in pure code, with narration, captions and sound, at $0 AI generation cost.",
+  "skills": ["./skills/explainer-video", "./skills/viral-scriptwriter", "./skills/2d-animation-cinematography", "./skills/taisho-animation"]
+}
