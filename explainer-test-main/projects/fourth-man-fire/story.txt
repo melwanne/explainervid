@@ -1,5 +1,5 @@
 Title: Three Went Into the Fire—Why Did Four Walk Out?
-Description: King Nebuchadnezzar threw three faithful men into a furnace heated seven times hotter. In Daniel 3:19-28, he looked inside and saw a fourth figure walking with them—unburned. God doesn't always stop the fire; He steps into it with you.
+Description: King Nebuchadnezzar threw three faithful men into a furnace heated seven times hotter. In Daniel 3:19-28, he looked inside and saw a fourth figure walking with them—unburned. God walks with you and puts out every fire.
 Style: rough brush
 
 Scene 1
@@ -41,4 +41,4 @@ Scene 7
 Scene 8
   Drawing:    fm-lesson.js
   Sound:      footsteps at 25%, ring shimmer at 55%
-  Words:      God may not stop your fire—He walks through it with you.
+  Words:      God walks with you—and puts out every fire.
