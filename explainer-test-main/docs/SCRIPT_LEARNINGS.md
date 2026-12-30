@@ -26,3 +26,13 @@ Living log updated after every video generation so each script is sharper, tight
 - Flash/impact frames: keep white flash ≤5% of the scene (washed-out frames hide the story).
 - `mix()` in rough-bible.js is numeric only — never use it for hex colours.
 - Canvas 2D is $0; use image generation only when quota allows and the user asks.
+
+## Session Learnings (Dec 30, 2026)
+- **Daniel in the Lions' Den analytics (`Why the Lions Never Attacked`):** **19.5% stayed / 80.5% swiped away** at 52 min (33 engaged views). Root causes: (1) negation title (*"Never Attacked"*), (2) dark, low-contrast frame 1 that didn't stop the scroll. **Hard rule:** never ship a negation hook/title and always open on a bright, high-contrast visual stop (e.g., blazing amber furnace).
+- **Channel potential:** Proven by the earlier 20s benchmark (`75.8%` stayed / `0:21` AVD). The #1 lever is the **first 1.5 seconds** (visual stop + curiosity hook).
+- **Faith-filled endings (user preference):** Avoid hedged/negative phrasing like *"God may not stop your fire."* End with bold, triumphant faith (e.g., *"God walks with you—and puts out every fire."*).
+- **Anatomy upgrades in `core/runtime/toon-actors.js`:** Merged forearm+upper arm into a single `chain()` call (no elbow cut line), removed ball-joint shoulder circles, fixed headcloth spikes (clipped folds), raised cord band above brows, flushed helmet crest onto dome, slimmed outlines (`7` → `5.5`).
+- **New `viral-trend-scout` agent** (`agents/viral-trend-scout.md`): Late-2026 data shows *encouragement for hard seasons* (**12× reach**) and *faith testimonies* (**11× reach**) lead Christian Shorts; original voiceover gets a boost for channels <50K subs; YouTube rewards **satisfaction signals** and **loops**.
+- **Completed Short — The Fourth Man in the Fire** (`projects/fourth-man-fire/out/short-9x16.mp4`): 21.12s, 634 frames, 71 words, 0 dead air, voice correlation 0.997, -14.5 LUFS, black-and-white impact flash in Scene 6, loop back to furnace in Scene 8.
+- **Audio bug fixed:** `core/scripts/short-audio.mjs` final caption cue tolerance raised from `+0.01s` to `+0.05s` so Edge TTS end padding (`+35ms`) never fails validation.
+- **Note:** *reliving* is a real English word (present participle of *relive*) — `#RelivingBible3D` is correct.
