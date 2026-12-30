@@ -10,8 +10,14 @@ export function draw(c, { t: now, length, W, H }) {
       const g = c.createRadialGradient(540 + 360, 1000 + 420, 80, 540 + 360, 1000 + 420, 1500);
       g.addColorStop(0, '#2a2330'); g.addColorStop(1, '#0a0810'); c.fillStyle = g; c.fillRect(0, 0, w, h);
     });
+    // concentric surrounding hill slopes so the valley reads unmistakably from above
+    c.save();
+    for (const [dr, col] of [[280, '#14131c'], [195, '#1d1822']]) {
+      c.beginPath(); c.ellipse(CX, CY, RX + dr, RY + dr, 0, 0, 6.3);
+      c.fillStyle = col; c.fill(); c.lineWidth = 5; c.strokeStyle = 'rgba(255,155,70,0.16)'; c.stroke();
+    }
     // valley floor ellipse
-    c.save(); c.beginPath(); c.ellipse(CX, CY, RX + 140, RY + 140, 0, 0, 6.3); const fg = c.createRadialGradient(CX, CY, 50, CX, CY, RY + 160); fg.addColorStop(0, '#3a2c28'); fg.addColorStop(1, '#171114'); c.fillStyle = fg; c.fill(); c.lineWidth = 9; c.strokeStyle = '#0b080c'; c.stroke(); c.restore();
+    c.beginPath(); c.ellipse(CX, CY, RX + 140, RY + 140, 0, 0, 6.3); const fg = c.createRadialGradient(CX, CY, 50, CX, CY, RY + 160); fg.addColorStop(0, '#3a2c28'); fg.addColorStop(1, '#171114'); c.fillStyle = fg; c.fill(); c.lineWidth = 9; c.strokeStyle = '#0b080c'; c.stroke(); c.restore();
     // the ring of fire path (glowing ground line)
     c.save(); c.globalCompositeOperation = 'lighter'; c.lineWidth = 36; c.strokeStyle = `rgba(255,140,40,${0.28 * lit})`; c.beginPath(); c.ellipse(CX, CY, RX, RY, 0, -1.57, -1.57 + 6.283 * lit); c.stroke(); c.restore();
     // enemy camp in the middle (tents + fires + tiny panicked soldiers)
