@@ -14,13 +14,13 @@ Scene 2
 
 Scene 3
   Drawing:    js-fear.js
-  Sound:      deep voices at 30%, roar at 65%
+  Sound:      cloth rustle at 35%
   Words:      Every soul aboard gripped the rail in terror.
 
 Scene 4
   Drawing:    js-wake.js
   Sound:      cloth rustle at 35%, ring shimmer at 70%
-  Words:      Yet Jesus slept calmly through the chaos.
+  Words:      And Jesus slept right through the chaos.
 
 Scene 5
   Drawing:    js-rise.js
