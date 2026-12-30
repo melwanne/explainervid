@@ -1,0 +1,44 @@
+Title: How 300 Men Defeated an Army Without Swords
+Description: Outnumbered by a massive army in the dark valley below, Gideon's 300 men carried only clay jars, blazing torches, and trumpets. In Judges 7:19-22, shattering those jars in unison lit up the hills and sent the entire camp fleeing into the night.
+Style: rough brush
+
+Scene 1
+  Drawing:    gd-hook.js
+  Sound:      deep hit at 42%, stone crack at 44%, fire burst at 50%
+  Words:      Three hundred jars shattered at midnight.
+
+Scene 2
+  Drawing:    gd-camp.js
+  Sound:      deep voices at 35%
+  Words:      A massive enemy army covered the entire valley.
+
+Scene 3
+  Drawing:    gd-gideon.js
+  Sound:      cloth rustle at 35%
+  Words:      Gideon stood on the ridge, vastly outnumbered.
+
+Scene 4
+  Drawing:    gd-plan.js
+  Sound:      fire burst at 12%, ring shimmer at 45%, deep hit at 75%
+  Words:      He armed his men with torches, jars, and horns.
+
+Scene 5
+  Drawing:    gd-signal.js
+  Sound:      ring shimmer at 12%, deep hit at 48%, stone crack at 49%, fire burst at 52%
+  Words:      At his signal, every warrior smashed together.
+
+Scene 6
+  Drawing:    gd-ring.js
+  Impact:     yes
+  Sound:      fire burst at 15%, fire burst at 35%, deep hit at 55%
+  Words:      Blinding fire ringed the whole valley at once.
+
+Scene 7
+  Drawing:    gd-flee.js
+  Sound:      heavy step at 25%, wall crash at 60%
+  Words:      Panic tore through the army, and they fled.
+
+Scene 8
+  Drawing:    gd-dawn.js
+  Sound:      ring shimmer at 40%
+  Words:      Courage and obedience outshine impossible odds.

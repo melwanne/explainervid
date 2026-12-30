@@ -17,3 +17,12 @@ Living log updated after every video generation so each script is sharper, tight
 | **Daniel in the Lions' Den** (`daniel-lions-den`, draft 1) | Title *"Why the Lions Never Attacked"* was NOT answered by the VO script. | Added Daniel 6:22 answer directly into climax: *"He shut the lions' mouths—because Daniel was innocent."* |
 | **Daniel in the Lions' Den** (`daniel-lions-den`, draft 2) | Scene 1 hook was 9 words (~3.1s) — too slow for Shorts retention. | Trimmed to **5 words**: *"Locked in with hungry lions."* |
 | **Samson & the Pillars** (`samson-pillars`) | Visual-noun mismatch (*"Two bare hands"*), no clear moral/takeaway at ending. | Audit every concrete noun in Line 1 against the exact frame; **always include a clear, empowering moral payoff** in the final beat for Reliving Bible 3D (not just destruction/physics alone). |
+| **Retention Benchmark** (20s Short, `75.8%` stayed / `0:21` AVD) | David & Goliath had low retention because the first 3s lacked an immediate physical visual payoff and the middle stalled before the climax. | Target **19–21s total**, **hard-cut visual motion at `0.0s`**, a **new visual escalation every 2.0–2.5s**, and **no slow wind-down ending** so viewers watch past 100% / replay cleanly. |
+
+## Canvas 2D readability (Gideon rebuild)
+- Faceless cloaked silhouettes, blobs and abstract rings were **unreadable** on a phone. Use the toon rig ([toon-actors.js](../core/runtime/toon-actors.js), props in [toon-world.js](../core/runtime/toon-world.js)): real faces, IK limbs that grip props, thick ink + warm rim light, lagging cloak/headcloth.
+- One clear action per scene (raise → slam → shards/flash), one identifying prop silhouette per item (fat flame torch, two-handled jar, curled horn).
+- Quick check: `node core/scripts/rig-test.mjs <module> draw <t>` for one still; `npm run peek -- <name> 3:20,80` for moments.
+- Flash/impact frames: keep white flash ≤5% of the scene (washed-out frames hide the story).
+- `mix()` in rough-bible.js is numeric only — never use it for hex colours.
+- Canvas 2D is $0; use image generation only when quota allows and the user asks.

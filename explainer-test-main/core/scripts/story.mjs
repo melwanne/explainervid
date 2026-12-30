@@ -204,8 +204,8 @@ export function writePost(p) {
   return {file,text};
 }
 
-/** The length to aim for. A guide, not a limit. */
-const GOAL={from:20,to:25};
+/** High-retention Shorts benchmark target: 19 to 21 seconds. */
+const GOAL={from:19,to:21};
 const seconds=n=>`${n.toFixed(1)}s`;
 function sheetHtml(story,plan,shots,voice) {
   const sounds=planSounds(plan)?.scenes,heard=i=>[sounds[i].place&&`${sounds[i].place} in the background`,...sounds[i].cues.map((c,k)=>`${c} at ${sounds[i].at[k].toFixed(1)} s`)].filter(Boolean).join(', ')||'none';
@@ -302,7 +302,7 @@ export async function sheet(p,log=line=>console.log(line)) {
     const left=await creditsLeft(settings());
     log(`Voice: ${label}, model ${voice.model}. "make" sends the ${narration(story).length}-character script to your ElevenLabs account and uses its credits${left===null?'':` (${left} left)`}.`);
   }else log(`Voice: ${label}.`);
-  if(plan.duration<GOAL.from||plan.duration>GOAL.to) log(`Note: this runs about ${seconds(plan.duration)}. Aim for ${GOAL.from} to ${GOAL.to} seconds: 60 to 70 words over 7 to 9 scenes.`);
+  if(plan.duration<GOAL.from||plan.duration>GOAL.to) log(`Note: this runs about ${seconds(plan.duration)}. Aim for ${GOAL.from} to ${GOAL.to} seconds (52 to 62 words over 7 to 8 scenes) for peak Shorts retention.`);
   if(!story.description) log('Note: no Description line, so the post would repeat the script. Add one at the top of story.txt.');
   for(const note of soundNotes(plan).notes) log(`Note: ${note}`);
   for(const note of panelNotes(plan.scenes)) log(`Note: ${note}`);
@@ -311,9 +311,13 @@ export async function sheet(p,log=line=>console.log(line)) {
   if(again.length) log(`Note: used more than once: ${again.join(', ')}. Change a scene's Layout or Shot unless the repeat is on purpose.`);
   const twos=pages.filter(l=>TWO_PART_PAGES.includes(l));
   if(twos.length>1) log(`Note: ${twos.length} two-part pages: ${twos.join(', ')}. Keep one at most; try a page with more panels.`);
-  if(plan.scenes[0].length>2.6) log(`Note: the opening lasts about ${seconds(plan.scenes[0].length)}. A first line of up to 7 words hooks viewers sooner.`);
-  plan.scenes.forEach((s,i)=>{if(s.length<1.8) log(`Note: scene ${i+1} is only about ${seconds(s.length)}. A few more words would let the action land.`);
-    if(s.length>4) log(`Note: scene ${i+1} lasts about ${seconds(s.length)}. Split it in two to keep the pace up.`);});
+  const hookWords=plan.scenes[0].words.trim().split(/\s+/).filter(Boolean).length;
+  if(plan.scenes[0].length>2.4||hookWords>7) log(`Note: opening hook is ${hookWords} words (${seconds(plan.scenes[0].length)}). Aim for ≤ 7 words (~1.8–2.4s) straight into physical action at 0.0s.`);
+  if(/\b(did not|didn't|was not|wasn't|never)\b/i.test(plan.scenes[0].words)) log(`Note: opening hook uses a negation ("${plan.scenes[0].words}"). Lead with immediate physical action or contrast instead of telling what didn't happen.`);
+  plan.scenes.forEach((s,i)=>{if(s.length<1.6) log(`Note: scene ${i+1} is only about ${seconds(s.length)}. A few more words would let the action land.`);
+    if(s.length>3.2) log(`Note: scene ${i+1} lasts about ${seconds(s.length)}. Aim for 2.0–2.8s per beat to keep visual escalation tight.`);});
+  const last=plan.scenes.at(-1);
+  if(last&&last.length>2.8) log(`Note: final scene lasts ${seconds(last.length)}. Trim or punch up the ending (≤ 2.6s) to prevent the final-2-second retention drop.`);
   await figureChecks(p,story,log);
   log(`Look at the script and every picture. Only if you're happy with it:\n  npm run story -- approve ${p.id} ${code}`);
 }

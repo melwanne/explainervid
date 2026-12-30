@@ -10,7 +10,11 @@ Locked-in visual rules captured from our reference screenshots (`loomingLord` + 
 4. **Painted Mottled Texture Everywhere** — Warm ochre/amber/burnt-sienna `wiped()` washes + `T.stain()` pigment pooling on skies, armor, capes, stone walls, and valley floors. Zero flat vector fills.
 5. **Jagged Multi-Layer Bursts & Framing Walls** — 4-layer jagged fire/shock bursts (`#8c2419` → `#d9581a` → `#ffb703` → `#fff4c2`) and dark stone canyon/gate walls on left & right edges with glowing inner rims.
 6. **Use All Flagship Modules** — Combine `rough-brush.js` (`tools`, `wiped`, `redrawn`, `inkFlash`, `branch`), `rough-lord.js` (`loomingLord`), `rough-duel.js` (`duelSky`, `trail`, `rays`, `cracks`, `shards`, `eyeShot`), `rough-duelists.js` (`duelist`, `weaponHead`, `inked`, `blend`, `poseAt`), `rough-scene.js` / `rough-sites.js` (`ridge`, `ground`, `smoke`, `burst`, `rush`, `smear`, `ash`, `glow`, `rock`), `rough-bible.js` (`drawWarmBackdrop`, `drawStoneFrame`, `drawJaggedBurst`, `drawHeroBack`, `drawRollingStone`, `drawLightBeam`), `rough-lion.js` (`drawLion`, `drawLionClose`, `drawAngelPresence`), and `rough-depth.js` (`diorama`, `flight`).
-7. **High-Retention Pacing** — Hook line **≤ 7 words (~1.8–2.4s)** straight into action/contrast at `0.0s`, escalate every beat, and always **pay off the exact title promise**.
+7. **High-Retention Pacing (Benchmark: `75.8%` stayed / `0:21` AVD on `0:20` Short):**
+   - Target **`19–21s` total** (`52–62` words across `7–8` scenes).
+   - Opening hook **≤ 7 words (~1.8–2.4s)** straight into concrete physical action at `0.0s` — **no negated hooks** (*"did not / didn't / never"*).
+   - Keep beats at **`2.0–2.8s`** each with a new perspective and escalating stakes.
+   - Keep the **final scene ≤ `2.6s`** with no slow wind-down to minimize the `0:18–0:20` drop and encourage replays.
 8. **Unique Perspective & Composition Per Scene** — Never repeat the same camera angle, distance, layout, or centered archway across scenes. Rotate deliberately across macro close-up, low-angle towering, high-angle looking down, over-the-shoulder, tight side profile, wide establishing, Dutch tilt, and off-center framing.
 
 ## Approval Gates (Hard Rules)

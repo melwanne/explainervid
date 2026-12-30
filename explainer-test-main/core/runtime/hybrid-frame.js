@@ -7,6 +7,41 @@
 import { clamp, mix, noise } from './rough-bible.js';
 
 const imageCache = new Map();
+let painterlyCanvas = null;
+
+function getPainterlyTexture(W, H) {
+  if (painterlyCanvas && painterlyCanvas.width === 270 && painterlyCanvas.height === 480) return painterlyCanvas;
+  const o = document.createElement('canvas');
+  o.width = 270;
+  o.height = 480;
+  const x = o.getContext('2d');
+  // Base warm neutral midtone for soft-light/overlay blending
+  x.fillStyle = '#827c72';
+  x.fillRect(0, 0, o.width, o.height);
+  // Subtle diagonal gouache brush strokes
+  for (let i = 0; i < 420; i++) {
+    const px = ((i * 73) % 290) - 10;
+    const py = ((i * 131) % 500) - 10;
+    const len = 14 + (i % 7) * 5;
+    const light = i % 2 === 0;
+    x.strokeStyle = light ? 'rgba(255, 245, 224, 0.14)' : 'rgba(28, 20, 16, 0.14)';
+    x.lineWidth = 1.5 + (i % 4) * 1.1;
+    x.lineCap = 'round';
+    x.beginPath();
+    x.moveTo(px, py);
+    x.lineTo(px + len * 0.72, py - len * 0.55 + Math.sin(i) * 4);
+    x.stroke();
+  }
+  // Fine watercolor paper tooth speckles
+  for (let i = 0; i < 1600; i++) {
+    const px = (i * 97 + (i % 13) * 17) % o.width;
+    const py = (i * 193 + (i % 7) * 29) % o.height;
+    x.fillStyle = i % 3 === 0 ? 'rgba(255, 248, 232, 0.12)' : 'rgba(24, 18, 14, 0.10)';
+    x.fillRect(px, py, 2, 2);
+  }
+  painterlyCanvas = o;
+  return o;
+}
 
 export function loadKeyframe(src) {
   if (imageCache.has(src)) return imageCache.get(src);
@@ -27,7 +62,8 @@ export function loadKeyframe(src) {
 
 /**
  * Draw a full-bleed 9:16 illustrated keyframe with animated camera move,
- * drifting golden dust motes, warm pulsing light glow, and subtle vignette.
+ * optional hand-painted paper/brush texture, drifting golden dust motes,
+ * warm pulsing light glow, and subtle vignette.
  */
 export function drawHybridFrame(c, {
   src,
@@ -45,6 +81,7 @@ export function drawHybridFrame(c, {
   dustCol = '#ffda88',
   pulse = 0.08,
   flash = 0,
+  painterly = false,
   fallback = null,
 } = {}) {
   const entry = loadKeyframe(src);
@@ -62,10 +99,25 @@ export function drawHybridFrame(c, {
   const sy = shake * Math.cos(t * 53);
 
   c.save();
+  if (painterly) c.filter = 'saturate(1.06) contrast(1.03) sepia(0.08)';
   c.translate(W * 0.5 + panX * u + sx, H * 0.5 + panY * u + sy);
   c.rotate(tilt);
   c.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
   c.restore();
+
+  // Hand-painted gouache brush-stroke & watercolor paper grain pass
+  if (painterly) {
+    const tex = getPainterlyTexture(W, H);
+    c.save();
+    c.globalCompositeOperation = 'overlay';
+    c.globalAlpha = 0.28;
+    c.drawImage(tex, 0, 0, W, H);
+    c.globalCompositeOperation = 'multiply';
+    c.globalAlpha = 0.10;
+    c.fillStyle = '#e8cfa0';
+    c.fillRect(0, 0, W, H);
+    c.restore();
+  }
 
   // Warm breathing torch/sunlight glow overlay
   if (pulse > 0) {
@@ -95,7 +147,7 @@ export function drawHybridFrame(c, {
   // Subtle cinematic edge vignette
   const v = c.createRadialGradient(W * 0.5, H * 0.5, W * 0.35, W * 0.5, H * 0.5, H * 0.62);
   v.addColorStop(0, 'rgba(0,0,0,0)');
-  v.addColorStop(1, 'rgba(12,9,12,0.42)');
+  v.addColorStop(1, 'rgba(12,9,12,0.44)');
   c.fillStyle = v;
   c.fillRect(0, 0, W, H);
 
