@@ -1,0 +1,39 @@
+Title: Jesus Silences the Storm | Mark 4:35-41
+Description: A furious midnight storm threatened to swallow the disciples' boat on the Sea of Galilee. In Mark 4:35-41, Jesus rose, spoke three words—"Peace, be still"—and the wind and waves immediately obeyed. His voice still silences every storm.
+Style: rough brush
+
+Scene 1
+  Drawing:    js-hook.js
+  Sound:      roar at 10%, deep hit at 45%
+  Words:      Master, we are going to drown!
+
+Scene 2
+  Drawing:    js-waves.js
+  Sound:      wall crash at 30%, roar at 70%
+  Words:      Violent waves slammed over the wooden boat.
+
+Scene 3
+  Drawing:    js-fear.js
+  Sound:      deep voices at 30%, roar at 65%
+  Words:      Every soul aboard gripped the rail in terror.
+
+Scene 4
+  Drawing:    js-wake.js
+  Sound:      cloth rustle at 35%, ring shimmer at 70%
+  Words:      Yet Jesus slept calmly through the chaos.
+
+Scene 5
+  Drawing:    js-rise.js
+  Sound:      deep hit at 25%, roar at 65%
+  Words:      He rose, facing the fury of the sea.
+
+Scene 6
+  Drawing:    js-command.js
+  Impact:     yes
+  Sound:      ring shimmer at 18%, deep hit at 55%
+  Words:      Peace. Be still.
+
+Scene 7
+  Drawing:    js-calm.js
+  Sound:      ring shimmer at 35%
+  Words:      The wind obeys Him—and so does your storm.
