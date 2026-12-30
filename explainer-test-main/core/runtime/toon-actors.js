@@ -379,7 +379,7 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
     c.fillStyle = hm.col; c.fill(); c.lineWidth = o; c.strokeStyle = INK; c.stroke();
     lightPass(c, -rx, top - 30, rx * 2, 70, L);
     c.beginPath(); c.rect(-5 + fx, -26, 10, 36); c.fillStyle = hm.col; c.fill(); c.lineWidth = o * 0.6; c.stroke();
-    c.beginPath(); c.moveTo(-12, top - 22); c.quadraticCurveTo(Math.sin(t * 5) * 6, top - 84, 18 + Math.sin(t * 5) * 8, top - 28); c.closePath();
+    c.beginPath(); c.moveTo(-14, top - 16); c.quadraticCurveTo(Math.sin(t * 5) * 6, top - 64, 18 + Math.sin(t * 5) * 7, top - 16); c.closePath();
     c.fillStyle = hm.crest; c.fill(); c.lineWidth = o * 0.8; c.stroke();
   } else {
     const cloth = () => {
