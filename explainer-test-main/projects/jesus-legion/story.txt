@@ -1,0 +1,44 @@
+Title: How Did Jesus Defeat a Whole Legion? | Mark 5:9
+Description: A man lived among the tombs, breaking every iron chain placed on him. When Jesus asked his name, he answered: "Legion, for we are many." In Rome, one legion meant up to 6,000 armed soldiers. Yet Jesus spoke a single word and set him free. When your battle feels like thousands against one, Jesus still wins with one word.
+Style: rough brush
+
+Scene 1
+  Drawing:    lg-hook.js
+  Sound:      deep hit at 18%, ring shimmer at 60%
+  Words:      A man called Legion broke every chain.
+
+Scene 2
+  Drawing:    lg-name.js
+  Sound:      deep voices at 30%
+  Words:      When Jesus asked his name, the hillside trembled.
+
+Scene 3
+  Drawing:    lg-roman.js
+  Sound:      paper slide at 25%, heavy step at 60%
+  Words:      In Rome, one legion meant six thousand soldiers.
+
+Scene 4
+  Drawing:    lg-mind.js
+  Sound:      stone crack at 28%, deep voices at 65%
+  Words:      An entire army was trapping this man's mind.
+
+Scene 5
+  Drawing:    lg-faceoff.js
+  Sound:      cloth rustle at 35%, deep hit at 70%
+  Words:      Jesus walked straight toward the tombs—completely calm.
+
+Scene 6
+  Drawing:    lg-command.js
+  Impact:     yes
+  Sound:      ring shimmer at 18%, deep hit at 55%
+  Words:      He spoke one command—and every chain shattered.
+
+Scene 7
+  Drawing:    lg-free.js
+  Sound:      footsteps at 25%, ring shimmer at 60%
+  Words:      The man sat clothed, peaceful, and completely free.
+
+Scene 8
+  Drawing:    lg-payoff.js
+  Sound:      ring shimmer at 35%
+  Words:      Thousands against one—Jesus still wins with one word.
