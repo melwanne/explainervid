@@ -155,18 +155,19 @@ function hand(c, x, y, a, look, o, L) {
 export function drawActor(c, x, y, s, P, look = LOOKS.gideon, opts = {}) {
   const { t = 0, facing = 1, back: showBack = false, light = { dir: 1, amt: 1 }, holdL, holdR, o = 5.5 } = opts;
   const yaw = P.yaw, ya = Math.abs(yaw), L = light;
+  const build = look.build ?? 1.0, ht = look.height ?? 1.0;
   c.save();
-  c.translate(x, y); c.scale(s * facing, s);
+  c.translate(x, y); c.scale(s * facing * ht, s * ht);
 
   const breath = Math.sin(t * 2.3) * 2.2;
   const hip = [P.sway, -285 + P.crouch * 115 + P.bob];
   const up = (px, py) => { const r = rot(px, py, P.lean); return [hip[0] + r[0], hip[1] + r[1]]; };
-  const sw = 74 * (1 - 0.3 * ya);
+  const sw = 74 * build * (1 - 0.3 * ya);
   const shY = -172 + breath * 0.6;
   const shL = up(-sw, shY), shR = up(sw, shY);
   const nb = up(0, shY - 10), nt = up(0, shY - 36);
   const headC = [nt[0] + Math.sin(P.lean * 1.4 + P.tilt) * 10, nt[1] - 46];
-  const hw = 27 * (1 - 0.2 * ya);
+  const hw = 27 * (0.85 + 0.15 * build) * (1 - 0.2 * ya);
   const hipL = [hip[0] - hw, hip[1]], hipR = [hip[0] + hw, hip[1]];
   const wob = (k, ph) => Math.sin(t * 2.6 + ph) * 16 * P.wind * k;
 
@@ -282,21 +283,31 @@ export function drawActor(c, x, y, s, P, look = LOOKS.gideon, opts = {}) {
 function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
   c.save();
   c.translate(h[0], h[1]); c.rotate(tilt);
-  const fx = yaw * 18, rx = 38 * (1 - 0.1 * Math.abs(yaw)), top = -46, chin = 46;
+  const fx = yaw * 18, rx = 38 * (look.faceWidth ?? 1.0) * (1 - 0.1 * Math.abs(yaw)), top = -46, chin = 46;
   const hasHelm = !!look.helmet;
+  const headStyle = look.headStyle ?? 'headcloth';
+  const beardStyle = look.beardStyle ?? (look.beardLen > 0 ? 'full' : 'none');
   const tl = Math.sin(t * 3.1) * 10 * P.wind;
-  // headcloth tails fall behind the head onto the shoulders
-  if (!hasHelm) {
+  // headcloth tails or flowing back hair behind head
+  if (!hasHelm && headStyle === 'headcloth') {
     for (const m of [-1, 1]) {
       c.beginPath(); c.moveTo(m * (rx - 4), -22);
       c.quadraticCurveTo(m * (rx + 34) + tl * m, 20, m * (rx + 30) + tl * 1.4, 86);
       c.lineTo(m * (rx - 10) + tl, 80); c.quadraticCurveTo(m * (rx - 4), 30, m * (rx - 14), 4); c.closePath();
       c.fillStyle = look.headcloth; c.fill(); c.lineWidth = o * 0.8; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
     }
+  } else if (!hasHelm && headStyle === 'hair') {
+    for (const m of [-1, 1]) {
+      c.beginPath(); c.moveTo(m * (rx - 2), -24);
+      c.quadraticCurveTo(m * (rx + 26) + tl * m, 18, m * (rx + 18) + tl * 1.2, 68);
+      c.quadraticCurveTo(m * (rx + 2), 62, m * (rx - 8), 44);
+      c.closePath();
+      c.fillStyle = look.hair; c.fill(); c.lineWidth = o * 0.8; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+    }
   }
   // ears
   for (const m of [-1, 1]) inked(c, () => c.ellipse(m * (rx - 1) + fx * 0.3, 2, 8, 13, 0, 0, TAU), look.skin, o * 0.6);
-  // face: skull + tapered jaw, not an egg
+  // face: skull + tapered jaw
   const face = () => {
     c.moveTo(fx * 0.3, top);
     c.bezierCurveTo(rx * 1.05 + fx * 0.3, top, rx + fx * 0.3, -8, rx * 0.86 + fx * 0.3, 14);
@@ -309,20 +320,29 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
   if (!showBack) {
     const blink = (t % 3.3) > 3.18;
     const eo = clamp(P.eyes, 0.1, 1.3);
-    // beard
-    if (look.beardLen > 0) {
-      const bl = look.beardLen;
+    // beard styles: none / short / full / long
+    if (beardStyle !== 'none') {
+      const bl = beardStyle === 'long' ? 1.4 : beardStyle === 'short' ? 0.35 : (look.beardLen || 0.8);
       c.beginPath();
-      c.moveTo(-rx * 0.9 + fx * 0.3, -2);
-      c.bezierCurveTo(-rx * 0.96, 34, -rx * 0.5, 50 + 14 * bl, fx * 0.3, 60 + 18 * bl);
-      c.bezierCurveTo(rx * 0.5, 50 + 14 * bl, rx * 0.96, 34, rx * 0.9 + fx * 0.3, -2);
-      c.quadraticCurveTo(rx * 0.74, 14, rx * 0.4, 17);
-      c.quadraticCurveTo(fx * 0.5, 12, -rx * 0.4, 17);
-      c.quadraticCurveTo(-rx * 0.74, 14, -rx * 0.9 + fx * 0.3, -2);
+      if (beardStyle === 'short') {
+        c.moveTo(-rx * 0.82 + fx * 0.3, 10);
+        c.bezierCurveTo(-rx * 0.86, 38, -rx * 0.48, chin + 4, fx * 0.3, chin + 6);
+        c.bezierCurveTo(rx * 0.48, chin + 4, rx * 0.86, 38, rx * 0.82 + fx * 0.3, 10);
+        c.quadraticCurveTo(rx * 0.65, 22, rx * 0.38, 22);
+        c.quadraticCurveTo(fx * 0.5, 16, -rx * 0.38, 22);
+        c.quadraticCurveTo(-rx * 0.65, 22, -rx * 0.82 + fx * 0.3, 10);
+      } else {
+        c.moveTo(-rx * 0.9 + fx * 0.3, -2);
+        c.bezierCurveTo(-rx * 0.96, 34, -rx * 0.5, 50 + 14 * bl, fx * 0.3, 60 + 20 * bl);
+        c.bezierCurveTo(rx * 0.5, 50 + 14 * bl, rx * 0.96, 34, rx * 0.9 + fx * 0.3, -2);
+        c.quadraticCurveTo(rx * 0.74, 14, rx * 0.4, 17);
+        c.quadraticCurveTo(fx * 0.5, 12, -rx * 0.4, 17);
+        c.quadraticCurveTo(-rx * 0.74, 14, -rx * 0.9 + fx * 0.3, -2);
+      }
       c.closePath();
       c.fillStyle = look.beard; c.fill(); c.lineWidth = o * 0.9; c.strokeStyle = INK; c.stroke();
       c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 3; c.lineCap = 'round';
-      for (const k of [-0.55, -0.2, 0.2, 0.55]) { c.beginPath(); c.moveTo(k * rx + fx * 0.3, 30); c.quadraticCurveTo(k * rx * 1.05, 44, k * rx * 0.8 + fx * 0.3, 54 + 14 * bl); c.stroke(); }
+      for (const k of [-0.55, -0.2, 0.2, 0.55]) { c.beginPath(); c.moveTo(k * rx + fx * 0.3, 30); c.quadraticCurveTo(k * rx * 1.05, 42, k * rx * 0.8 + fx * 0.3, 46 + 14 * bl); c.stroke(); }
     }
     for (const m of [-1, 1]) {
       const ex = m * 15 + fx, ey = -6;
@@ -340,7 +360,7 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
         c.strokeStyle = INK; c.lineWidth = 4.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-12, 1); c.quadraticCurveTo(0, -10 * eo, 12, 1); c.stroke();
       }
       c.restore();
-      // brows: thick, tapered; brow>0 = determined/angry, <0 = worried
+      // brows
       const inner = P.brow * 7, outer = -P.brow * 4;
       c.fillStyle = look.hair; c.beginPath();
       const bx0 = ex - m * 16, bx1 = ex + m * 11, by0 = ey - 19 + outer, by1 = ey - 19 + inner;
@@ -350,7 +370,7 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
     c.strokeStyle = look.skinDark; c.lineWidth = 5; c.lineCap = 'round'; c.lineJoin = 'round';
     c.beginPath(); c.moveTo(fx - 3, -8); c.quadraticCurveTo(fx + 7, 6, fx + 6, 13); c.quadraticCurveTo(fx, 17, fx - 8, 13); c.stroke();
     c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(fx - 9, 14); c.quadraticCurveTo(fx - 3, 17, fx + 3, 15); c.stroke();
-    // mouth (sits in the beard)
+    // mouth
     const my = 28;
     if (P.mouth === 'open' || P.mouth === 'shout') {
       const w = P.mouth === 'shout' ? 15 : 11, hg = 5 + 14 * P.mouthOpen * (P.mouth === 'shout' ? 1.05 : 0.8);
@@ -362,8 +382,8 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
     } else {
       c.strokeStyle = '#9a5a48'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(fx - 11, my + 2); c.quadraticCurveTo(fx, my + (P.mouth === 'grim' ? -2 : 3), fx + 11, my + 2); c.stroke();
     }
-    // moustache over the mouth
-    if (look.beardLen > 0) {
+    // moustache over mouth (only when bearded)
+    if (beardStyle !== 'none') {
       c.fillStyle = look.beard; c.beginPath();
       c.moveTo(fx, 17); c.quadraticCurveTo(fx - 22, 12, fx - 30, 26); c.quadraticCurveTo(fx - 14, 26, fx, 22);
       c.quadraticCurveTo(fx + 14, 26, fx + 30, 26); c.quadraticCurveTo(fx + 22, 12, fx, 17); c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
@@ -371,7 +391,7 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
   } else {
     c.fillStyle = look.hair; c.beginPath(); c.ellipse(0, -4, rx - 2, 44, 0, 0, TAU); c.fill();
   }
-  // headgear
+  // headgear / hair styles
   if (hasHelm) {
     const hm = look.helmet;
     c.beginPath(); c.moveTo(-rx - 4, -2); c.bezierCurveTo(-rx - 8, top - 28, rx + 8, top - 28, rx + 4, -2);
@@ -381,6 +401,46 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
     c.beginPath(); c.rect(-5 + fx, -26, 10, 36); c.fillStyle = hm.col; c.fill(); c.lineWidth = o * 0.6; c.stroke();
     c.beginPath(); c.moveTo(-14, top - 16); c.quadraticCurveTo(Math.sin(t * 5) * 6, top - 64, 18 + Math.sin(t * 5) * 7, top - 16); c.closePath();
     c.fillStyle = hm.crest; c.fill(); c.lineWidth = o * 0.8; c.stroke();
+  } else if (headStyle === 'hair') {
+    c.beginPath();
+    c.moveTo(-rx - 6, 4);
+    c.bezierCurveTo(-rx - 14, top - 22, rx + 14, top - 22, rx + 6, 4);
+    c.quadraticCurveTo(rx - 4, -26, fx * 0.4 + 14, -30);
+    c.quadraticCurveTo(fx * 0.4, -20, fx * 0.4 - 16, -32);
+    c.quadraticCurveTo(-rx + 4, -24, -rx - 6, 4);
+    c.closePath();
+    c.fillStyle = look.hair; c.fill(); c.lineWidth = o; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(-rx * 0.4, top - 6); c.quadraticCurveTo(0, top - 14, rx * 0.4, top - 4); c.stroke();
+  } else if (headStyle === 'curly') {
+    c.fillStyle = look.hair; c.strokeStyle = INK; c.lineWidth = o * 0.85;
+    c.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const a = Math.PI * (0.98 + (i / 6) * 1.04);
+      const px = Math.cos(a) * (rx + 4), py = -12 + Math.sin(a) * 38;
+      c.moveTo(px + 14, py); c.arc(px, py, 14, 0, TAU);
+    }
+    c.fill();
+    c.beginPath();
+    c.moveTo(-rx - 4, -8);
+    c.bezierCurveTo(-rx - 10, top - 22, rx + 10, top - 22, rx + 4, -8);
+    c.quadraticCurveTo(0, -34, -rx - 4, -8);
+    c.closePath(); c.fill(); c.stroke();
+  } else if (headStyle === 'turban') {
+    const turb = () => {
+      c.moveTo(-rx - 10, -10);
+      c.bezierCurveTo(-rx - 20, top - 34, rx + 20, top - 34, rx + 10, -10);
+      c.quadraticCurveTo(0, -32, -rx - 10, -10);
+      c.closePath();
+    };
+    c.beginPath(); turb(); c.fillStyle = look.headcloth; c.fill();
+    c.save(); c.beginPath(); turb(); c.clip();
+    lightPass(c, -rx - 18, top - 36, rx * 2 + 36, 70, L);
+    c.strokeStyle = look.cord; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(-rx - 16, -24); c.quadraticCurveTo(0, -48, rx + 16, -20); c.stroke();
+    c.beginPath(); c.moveTo(-rx - 14, -38); c.quadraticCurveTo(0, -56, rx + 14, -34); c.stroke();
+    c.restore();
+    c.beginPath(); turb(); c.lineWidth = o; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
   } else {
     const cloth = () => {
       c.moveTo(-rx - 5, 2);
@@ -394,14 +454,12 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
     c.fillStyle = look.headcloth; c.fill();
     c.save(); c.beginPath(); cloth(); c.clip();
     lightPass(c, -rx - 10, top - 24, rx * 2 + 20, 74, L);
-    // cloth folds clipped cleanly inside the headcloth
     c.strokeStyle = 'rgba(80,60,30,.28)'; c.lineWidth = 3;
     for (const k of [-0.5, 0, 0.5]) {
       c.beginPath(); c.moveTo(k * 28, top - 16); c.quadraticCurveTo(k * 38 + fx * 0.4, -44, k * 36, -28); c.stroke();
     }
     c.restore();
     c.beginPath(); cloth(); c.lineWidth = o; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
-    // twisted cord band cleanly around the crown (above brows)
     c.strokeStyle = look.cord; c.lineWidth = 8.5; c.lineCap = 'round';
     c.beginPath(); c.moveTo(-rx - 2, -26); c.quadraticCurveTo(fx * 0.4, -46, rx + 2, -26); c.stroke();
     c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 2.2; c.setLineDash([6, 8]);

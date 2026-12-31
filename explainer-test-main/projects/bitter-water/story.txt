@@ -1,0 +1,54 @@
+Title: Why Did Moses Throw a Stick in Bitter Water? | Exodus 15
+Description: Three days after crossing the Red Sea, Israel found desert water so bitter they couldn't drink it—a place called Marah. God told Moses to throw a piece of wood inside, turning poison into sweet water. Hundreds of years later, another piece of wood—the cross—turned our bitterest curse into life.
+Style: rough brush
+
+Scene 1
+  Drawing:    bw-hook.js
+  Sound:      deep hit at 25%, leaves rustle at 65%
+  Words:      A whole nation was dying of thirst—and God pointed at a tree.
+
+Scene 2
+  Drawing:    bw-receipt.js
+  Sound:      paper slide at 20%, footsteps at 60%
+  Words:      It's right there in Exodus fifteen, three days after the Red Sea.
+
+Scene 3
+  Drawing:    bw-marah.js
+  Sound:      deep voices at 35%
+  Words:      They found desert water so bitter nobody could drink a drop.
+
+Scene 4
+  Drawing:    bw-name.js
+  Sound:      paper slide at 25%
+  Words:      They called that place Marah—which literally means bitter.
+
+Scene 5
+  Drawing:    bw-cry.js
+  Sound:      cloth rustle at 30%, ring shimmer at 70%
+  Words:      Moses cried out, and the Lord showed him a piece of wood.
+
+Scene 6
+  Drawing:    bw-throw.js
+  Sound:      wood creak at 20%, deep hit at 60%
+  Words:      Wait—how could dead wood ever clean a poisoned spring?
+
+Scene 7
+  Drawing:    bw-sweet.js
+  Impact:     yes
+  Sound:      ring shimmer at 20%, deep hit at 55%
+  Words:      The moment it hit, the bitter water turned crystal sweet.
+
+Scene 8
+  Drawing:    bw-explain.js
+  Sound:      ring shimmer at 30%
+  Words:      It wasn't magic—it was God showing how He heals the curse.
+
+Scene 9
+  Drawing:    bw-cross.js
+  Sound:      low boom at 20%, ring shimmer at 60%
+  Words:      Centuries later, another piece of wood stood on a hill—the cross.
+
+Scene 10
+  Drawing:    bw-payoff.js
+  Sound:      ring shimmer at 35%
+  Words:      Bring God your bitter place—He turns every desert spring sweet.
