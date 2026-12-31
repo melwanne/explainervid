@@ -1,0 +1,58 @@
+# Reliving Bible 3D — Victorious Winning Formula & Self-Improvement Log
+
+> Living strategy & memory file combining live YouTube outlier research (`@Ethanbuild`, Dec 2026) and top-performing animated Bible/explainer channels. Read this **before every new video**. Update the **Self-Improvement Log** on **every single run**.
+
+---
+
+## 1. Core Principles from `@Ethanbuild` (*2,609 Small Breakout Channels*, Dec 2026)
+- **Knowledge & Pattern Recognition > Luck:** Channel age tells you nothing; winners recognize *why* unrelated formats work and combine them intentionally (like a chess grandmaster).
+- **Never blindly clone one viral video:** In Ethan's data, 8 channels copying a 423K-view video averaged only **172 views each**. Copy the **underlying pattern**, never the surface video.
+- **Combine 4 proven ingredients into 1 unique format:**
+  1. **Popular Bible story / character** (instant familiarity & search demand)
+  2. **Overlooked curiosity / "What if" question** (breaks assumption in 0–3s)
+  3. **Viewer as the protagonist ("you")** (personal stakes: *your* storm, *your* bitter place, *your* fear)
+  4. **Simple coded 2D animation** (`$0` Canvas 2D rig — explicitly called out by `@Ethanbuild` as a format blowing up with small channels!)
+- **3-Gate Niche Validation Checklist:**
+  1. *Existing audience?* Yes — Bible/Christian Shorts pull millions of views daily.
+  2. *New small channels breaking out in last 30 days?* Yes (`@holystories_tv` 12.3K subs → 3.9M & 1.1M; `@Amenimate` 6.88K subs → 422K & 351K).
+  3. *Low view concentration?* Yes — multiple independent small creators (2D illustrated, dark anime, coded motion-graphics) are breaking out simultaneously.
+- **Storytelling beats finance/generic facts:** Out of 2,609 breakout channels, **327 were storytelling** vs. only 113 in money/finance.
+- **Pre-Publish Hypothesis → Post-Publish Review:** Before generating each video, write down:
+  1. *Who is this for?*
+  2. *Why will they click / stop scrolling?*
+  3. *What keeps them watching to the end?*
+  After posting, compare actual **Stayed to watch %** and **AVD** against those assumptions.
+
+---
+
+## 2. Top-Performing Aligned Channels & Their Winning Formula
+
+| Channel | Breakout Proof | Winning Formula We Adopt |
+|---|---|---|
+| **`@holystories_tv`** (12.3K subs) | *Noah's Ark Door* (**3.9M**), *Tattoos* (**1.1M in 7d**), *Pork* (**877K**) | Clean rounded 2D characters, warm golden skies, top-center scripture callout banners, **6-beat story + explanation + Jesus reversal**. |
+| **`@Amenimate`** (6.88K subs) | *Jesus vs. Legion* (**422K**), *Temptation of Jesus* (**351K**) | Direct confrontation / supernatural authority over darkness, movie-scene opening tension, crisp white uppercase serif hook + verse ref, full-bleed 9:16. |
+| **`Animated Bible Stories`** (`@ladyleopublishing966`) | *Moses: Staff Becomes a Serpent* (**5.5M Shorts views**) | Iconic OT miracle / physical transformation moment + direct Scripture ref in title. |
+| **`BibleProject`** (376M+ views) | Channel-wide authority | Stylized 2D motion graphics + clear thematic *"what does this actually mean?"* insight that rewards curiosity. |
+| **`Sirilot` / Coded-Animation What-Ifs** (`@Ethanbuild` study) | 300K+ views in 11 uploads | Simple coded 2D animation + hypothetical hook + viewer placed inside the story. |
+
+---
+
+## 3. Our Victorious Winning Formula (*Reliving Bible 3D*)
+1. **Format:** `$0` Canvas 2D (`toon-actors.js` + `toon-world.js`), **distinct silhouettes per character** (height, build, hair/turban/curly/headcloth, beard style).
+2. **Thumbnail / Frame 1 (Scroll-Stop):** High-contrast split lighting (dark/bitter/danger vs. radiant amber/turquoise-gold), **huge expressive hero face/action**, **2–4 word bold curiosity hook** (NO negations like *"never / didn't"*), clean **verse badge**.
+3. **Script Engine:**
+   - Default fast format (`fourth-man-fire`): ~20–24s / 7–8 scenes.
+   - Deeper explainer trial (`EXPLAINER_STORY_TRIAL.md`): ~35–45s / 9–10 scenes with **6-beat story + explanation + Jesus reversal**.
+   - **Always** speak directly to **"you"** in the final beat with an **unmistakably triumphant, faith-filled payoff**.
+4. **Visual Craft:** Zero repeated camera angles, bold impact flash at climax, clean safe-zone top scripture banners, zero dead air (>0.20s), seamless end-to-start loop.
+5. **Channel Identity:** `#RelivingBible3D #BibleShorts #Shorts` + Scripture reference right in the title.
+
+---
+
+## 4. Mandatory Self-Improvement Log (Updated Every Video Generation)
+
+| Run # | Video | Hypothesis (Audience / Click / Hold) | Measurable Improvement Applied vs. Previous Run | Post-Publish Result / Lesson |
+|---|---|---|---|---|
+| 1 | `daniel-lions-den` | Classic Bible danger story | Early Canvas 2D prototype | **19.5% stayed / 80.5% swiped** — dark frame 1 + negation title (*"Never Attacked"*). |
+| 2 | `fourth-man-fire` | Curiosity twist (*"Three went in. Four walked out."*) + blazing amber frame 1 | Fixed human anatomy rig, triumphant ending, 50ms cue tolerance, bold B&W impact flash, loop back to furnace | Ready to post (21.12s, 0.997 voice corr). |
+| 3 | `bitter-water` (Trial #3) | Overlooked Exodus detail (*"Why a stick?"*) + `@holystories_tv` 6-beat explanation + Cross reversal | **Upgraded rig for distinct character silhouettes** (tall flowing-hair Moses, slim curly clean-shaven youth, stocky turbaned elder) + **safe-zone scripture banners** + **custom high-hook thumbnail (`thumbnail.png`)** + **pre-publish hypothesis logged** | Storyboard ready; awaiting user approval to render & test vs. baseline. |
