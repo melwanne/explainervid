@@ -37,12 +37,4 @@ Living log updated after every video generation so each script is sharper, tight
 - **Audio bug fixed:** `core/scripts/short-audio.mjs` final caption cue tolerance raised from `+0.01s` to `+0.05s` so Edge TTS end padding (`+35ms`) never fails validation.
 - **Note:** *reliving* is a real English word (present participle of *relive*) — `#RelivingBible3D` is correct.
 - **Locked Baseline Format (user-chosen):** Use **`fourth-man-fire`** as our standard template and improve from it: **$0 Canvas 2D** (`toon-actors.js` + `toon-world.js`), **~20–24s / 7–8 scenes**, **bright high-contrast frame-1 visual stop** (e.g. blazing amber/gold vs. dark ink), **short curiosity hook** (≤7 words, zero negations, e.g. *"Three went in. Four walked out."*), **distinct color palettes per character**, **bold impact flash at the climax**, **seamless loop back to frame 1**, and **unmistakably triumphant, faith-filled ending**. Avoid dark muted openings and abstract crowd scenes.
-
-## Storytelling + Explanation Formula (`@holystories_tv`, 1M–3.9M views)
-Reference Short: *"If the Bible forbids tattoos, why do so many Christians have them?"* (**1.1M views in 7 days**, 12.3K subs) + *"Who shut the door of Noah's ark?"* (**3.9M views**). **Perfect match for our `$0` 2D Canvas engine** (clean rounded 2D characters, warm golden skies, lower-center karaoke captions).
-1. **Curiosity / Contradiction Hook (0–5s):** Ask a question everyone *thinks* they know the answer to, or point out an overlooked detail (*"Who shut the door?"* / *"If the Bible forbids X, why do Christians do Y?"*).
-2. **Pull the Receipt:** Validate the question straight from the verse.
-3. **Context Flip ("Look one line up"):** Reveal a surprising detail right beside it that breaks the assumption.
-4. **Human Historical Explanation:** Explain *why* it mattered in that world (short, vivid, never textbook-dry).
-5. **The Jesus Reversal ("Here's what gets me"):** Turn the OT detail into an emotional revelation about Jesus / God's love.
-6. **Personal Triumphant Payoff:** Speak straight to the viewer's heart in 1 unforgettable sentence.
+- **Separate Trial Memory (revertible):** See [`docs/EXPLAINER_STORY_TRIAL.md`](EXPLAINER_STORY_TRIAL.md) for the experimental `@holystories_tv` 6-beat story+explanation format (kept separate so we can revert cleanly).
