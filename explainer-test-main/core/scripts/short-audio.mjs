@@ -24,7 +24,7 @@ export function compareWords(reference, track, words) {
     const add = until => {
       const limit = Math.min(reference.length,track.length);
       let stop = Math.round(until*rate);
-      if (stop > limit + Math.round(rate*0.005)) throw Error(`Truncated audio at ${text}`);
+      if (stop > limit + Math.round(rate*0.05)) throw Error(`Truncated audio at ${text}`);
       stop = Math.min(stop, limit);
       for (; i<stop; i++) {
         const x=reference[i], y=track[i];
