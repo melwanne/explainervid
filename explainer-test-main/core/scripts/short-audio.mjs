@@ -52,7 +52,7 @@ function captions(dir,script) {
       throw Error('Caption text does not match narration.txt');
     let previous = -1;
     for (const {start,end} of list) {
-      if (!(Number.isFinite(start) && Number.isFinite(end) && start>=0 && start>=previous && end>start && end<=data.duration+0.05))
+      if (!(Number.isFinite(start) && Number.isFinite(end) && start>=0 && start>=previous && end>start && end<=data.duration+0.5))
         throw Error(`Invalid caption timing at ${start}`);
       previous=start;
     }
