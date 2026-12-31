@@ -56,3 +56,9 @@
 | 1 | `daniel-lions-den` | Classic Bible danger story | Early Canvas 2D prototype | **19.5% stayed / 80.5% swiped** — dark frame 1 + negation title (*"Never Attacked"*). |
 | 2 | `fourth-man-fire` | Curiosity twist (*"Three went in. Four walked out."*) + blazing amber frame 1 | Fixed human anatomy rig, triumphant ending, 50ms cue tolerance, bold B&W impact flash, loop back to furnace | **24.4% stayed / 75.6% swiped / 0:14 AVD** (at 67 min on 0:21 video). Great hook & hold for viewers who stayed (67% AVD), but **0.3s visual scroll-stop failed** — flat geometric `toon-actors.js` looks low-budget vs. polished 2D/3D/AI feeds, plus no bold hook text on frame 1. |
 | 3 | `bitter-water` (Trial #3) | Overlooked Exodus detail (*"Why a stick?"*) + `@holystories_tv` 6-beat explanation + Cross reversal | **Upgraded rig for distinct character silhouettes** (tall flowing-hair Moses, slim curly clean-shaven youth, stocky turbaned elder) + **safe-zone scripture banners** + **custom high-hook thumbnail (`thumbnail.png`)** + **pre-publish hypothesis logged** + **50ms AAC end-rounding tolerance in `short-audio.mjs`** | Ready to post (31.87s, 1080×1920, 35 MB, 0 dead air, 0.999 voice corr). |
+
+### Proven Visual Format Finding (Dec 31, 2026)
+- **75.8% stayed / 0:21 AVD** (other channel) = **3D photorealistic human video**.
+- **24.4% stayed / 0:14 AVD** (`fourth-man-fire`) & **19.5% stayed** (`daniel-lions-den`) = **flat geometric Canvas 2D (`toon-actors.js`)**.
+- **Verdict:** The scripts/hooks are NOT the bottleneck — **visual fidelity in the first 0.3s IS**. Especially for a channel named **Reliving Bible *3D***, flat 2D puppets create a visual expectation mismatch.
+- **Strategy:** Use `$0` Canvas 2D only as a **free script/pacing draft** if needed; for published Shorts targeting 60–75%+ stayed-to-watch, use **cinematic / 3D / AI-illustrated keyframes inside `hybrid-frame.js`** (like `projects/samson-pillars/`).
