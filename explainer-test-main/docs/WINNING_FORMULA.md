@@ -60,5 +60,5 @@
 ### Proven Visual Format Finding (Dec 31, 2026)
 - **75.8% stayed / 0:21 AVD** (other channel) = **3D photorealistic human video**.
 - **24.4% stayed / 0:14 AVD** (`fourth-man-fire`) & **19.5% stayed** (`daniel-lions-den`) = **flat geometric Canvas 2D (`toon-actors.js`)**.
-- **Verdict:** The scripts/hooks are NOT the bottleneck — **visual fidelity in the first 0.3s IS**. Especially for a channel named **Reliving Bible *3D***, flat 2D puppets create a visual expectation mismatch.
-- **Strategy:** Use `$0` Canvas 2D only as a **free script/pacing draft** if needed; for published Shorts targeting 60–75%+ stayed-to-watch, use **cinematic / 3D / AI-illustrated keyframes inside `hybrid-frame.js`** (like `projects/samson-pillars/`).
+- **Locked Constraint (Dec 31, 2026):** **Stick strictly with `$0` Canvas 2D** (no photorealistic 3D / AI keyframes — no quota).
+- **Strategy:** Since we are staying on `$0` Canvas 2D, win the **first 0.3–2.0 seconds** through **opening & hook craft**: bold 2–4 word curiosity text baked right onto Frame 1, high-contrast bright/warm split lighting, instant physical motion at `0.0s`, expressive close-up face/prop, and zero slow setup. Post `bitter-water` next as the live test for bold Frame-1 text + 6-beat story+explanation format.
