@@ -1,0 +1,44 @@
+Title: Why Did Jesus Wait 4 Days to Raise Lazarus? | John 11
+Description: When Jesus heard His friend Lazarus was dying, He waited two extra days. By the time He arrived, Lazarus had been in the tomb four days. In John 11:1-44, that delay proved it was an undeniable miracle. When your prayer feels late, Jesus is still on the way—and He brings dead things back to life.
+Style: rough brush
+
+Scene 1
+  Drawing:    lz-hook.js
+  Sound:      deep hit at 18%, ring shimmer at 60%
+  Words:      Jesus loved Lazarus—yet waited four full days.
+
+Scene 2
+  Drawing:    lz-receipt.js
+  Sound:      paper slide at 25%, footsteps at 65%
+  Words:      John eleven says He stayed two extra days after hearing.
+
+Scene 3
+  Drawing:    lz-sealed.js
+  Sound:      stone crack at 25%, deep voices at 60%
+  Words:      By day four, the stone was sealed and hope was gone.
+
+Scene 4
+  Drawing:    lz-history.js
+  Sound:      paper slide at 25%
+  Words:      In that culture, people believed hope ended after day three.
+
+Scene 5
+  Drawing:    lz-proof.js
+  Sound:      ring shimmer at 30%
+  Words:      Waiting till day four proved it wasn't sleep—it was resurrection.
+
+Scene 6
+  Drawing:    lz-call.js
+  Impact:     yes
+  Sound:      deep hit at 20%, ring shimmer at 55%
+  Words:      Jesus cried out: Lazarus, come out!
+
+Scene 7
+  Drawing:    lz-emerge.js
+  Sound:      footsteps at 25%, ring shimmer at 60%
+  Words:      The dead man walked right out, wrapped in burial cloth.
+
+Scene 8
+  Drawing:    lz-payoff.js
+  Sound:      ring shimmer at 35%
+  Words:      When your prayer feels late, Jesus still brings dead things alive.
