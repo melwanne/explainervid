@@ -38,3 +38,10 @@ Living log updated after every video generation so each script is sharper, tight
 - **Note:** *reliving* is a real English word (present participle of *relive*) — `#RelivingBible3D` is correct.
 - **Locked Baseline Format (user-chosen):** Use **`fourth-man-fire`** as our standard template and improve from it: **$0 Canvas 2D** (`toon-actors.js` + `toon-world.js`), **~20–24s / 7–8 scenes**, **bright high-contrast frame-1 visual stop** (e.g. blazing amber/gold vs. dark ink), **short curiosity hook** (≤7 words, zero negations, e.g. *"Three went in. Four walked out."*), **distinct color palettes per character**, **bold impact flash at the climax**, **seamless loop back to frame 1**, and **unmistakably triumphant, faith-filled ending**. Avoid dark muted openings and abstract crowd scenes.
 - **Separate Trial Memory (revertible):** See [`docs/EXPLAINER_STORY_TRIAL.md`](EXPLAINER_STORY_TRIAL.md) for the experimental `@holystories_tv` 6-beat story+explanation format (kept separate so we can revert cleanly).
+
+## Live Analytics Update (Jan 1, 2027)
+- **Jesus vs. Legion (`jesus-legion` — *"How Did Jesus Defeat a Whole Legion..."*):**
+  - **1.1K views**, **67 likes** (~6.1% like rate), **387 engaged views** in 9 hours
+  - **34.5% stayed to watch** / **65.5% swiped away** — **biggest 2D stayed-to-watch jump yet** (up from `19.5%` on Daniel and `20–24.4%` on Fourth Man in the Fire).
+  - **What drove the jump:** High-stakes visual conflict right at Frame 1 (dark possessed man + orbiting crimson-eyed evil spirits), live scale/info card (`1 ROMAN LEGION ≈ 6,000`), and clear curiosity-question title.
+
