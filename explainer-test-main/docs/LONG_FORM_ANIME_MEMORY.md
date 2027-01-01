@@ -10,23 +10,30 @@ Separate memory file for **long-form YouTube videos (`16:9`, 2–5 min)** modele
   - **Act 5 (Resolution / Dawn):** Slow pull-back `108% → 100%`
 - **Audio Rule:** Low dark drone under Acts 1–3 → cut to **total silence** right before the climax command → sub-bass shockwave boom on impact → warm piano/strings under golden dawn resolution.
 
-## Visual & Style Lock (Always Include in Prompts)
-- **Medium (Lead Every Prompt With This):** `2D dark-fantasy painterly anime illustration, flat cel-shaded colors, clean sharp dark ink outlines, NOT photorealistic, NOT 3D render, NOT live action.`
-- **Color Progression:** Burnt-orange & deep crimson twilight (conflict) → warm golden-amber dawn (victory/healing).
-- **Technical Negatives:** `No subtitles. No text. No watermark. No flicker.`
+## Visual & Style Lock (Always Include in Prompts — Modeled on Approved `photo-1` Render)
+- **Medium (Lead Every Prompt With This):** `Theatrical dark-fantasy 2D anime film still, clean sharp dark ink outlines, rich painterly cel-shading, intense chiaroscuro lighting, volumetric mist and drifting embers, epic wide cinematic scale.`
+- **Color Progression:** Burnt-orange & deep crimson twilight sky with warm amber horizon reflections (conflict) → warm golden-amber dawn over glassy turquoise-gold water (victory/healing).
+- **Technical Negatives (Keep Minimal at the Very End):** `No text, no watermark.` *(For video Animate prompts: `No subtitles, no text.`)*
+- **Reference Lock:** Attach the approved `photo-1` frame (Jesus on boat under crimson twilight cliffs) as style/character reference in Google Flow whenever generating Jesus scenes.
+- **Settings Reminder:** Always instruct **`16:9` · `Veo 3.1 – Fast` · `x1`** (lowest credit cost), and **bake every camera motion** (`slow zoom-in`, `push-in`, `pull-back`, `shake`) directly inside the Animate prompt for one-click copy-paste.
 
-## AI Prompt Animation Guardrails (Anti-Bleed & Reverent Victory)
+## AI Prompt Animation Guardrails (Anti-Bleed, Rich Lighting & Reverent Victory)
 1. **Strict Character Visual Separation (Prevent Attribute Bleed):**
    - **Never** let the possessed man and Jesus share hair, beard, or silhouette—otherwise AI models morph them into each other across scenes in the same chat.
    - **Possessed Man (Legion):** Gaunt, ash-covered, **cropped messy dark hair (NOT long hair), patchy stubble**, torn grey-brown cloth wrap, rusted iron cuffs, hunched posture. Keep his eyes **human, exhausted, and haunted** (no glowing red eyeballs; keep red glows strictly as distant hints in the smoke behind him).
-   - **Jesus:** Calm, humble, compassionate presence—**shoulder-length dark brown hair, neat short beard, clean cream linen tunic with muted terracotta/crimson woven mantle**.
-2. **Jesus Prompt Safety Anchors (Always Append to Any Jesus Scene):**
-   - `Serene peaceful human eyes, gentle compassionate expression. No chains, no smoke, no red eyes, no dark aura, no lightning, no glowing superhero effects.`
+   - **Jesus:** Calm, humble, compassionate presence—**shoulder-length dark brown hair, neat short beard, off-white cream linen tunic with rich deep crimson woven mantle**, properly scaled to boats/cliffs/environment.
+2. **NO Negative-Prompt Flattening (Quality Lesson — Dec 31, 2026):**
+   - **Never** put `"flat cel-shaded colors"`, `"muted terracotta"`, `"NOT photorealistic"`, or a laundry list of `"no smoke, no chains, no red eyes, no dark aura, no lightning"` inside the visual description. It bleaches contrast, destroys rim-lighting, enlarges the subject into stiff storybook proportions, and produces flat washed-out frames.
+   - Keep Jesus **calm and reverent through positive visual direction**: composed posture, serene eyes, natural warm sunset/dawn horizon rim-lighting, rich atmospheric mist and embers, and epic wide cinematic scale.
 3. **Reverent Victory — NOT Superhero Jesus:**
    - **Ban superhero words** for Jesus (`explosive`, `shockwave blast`, `laser beam`, `speed lines`, `superhero pose`, `blinding energy`).
-   - Show **His quiet, unshakeable victory**: stillness in the storm, one calm open hand, a single spoken word, darkness simply withdrawing/fading into dawn, and focus the emotional payoff on the **man restored in peace**.
+   - Show **His quiet, unshakeable victory**: stillness in the storm, one calm open hand, a single spoken word, darkness simply withdrawing/fading into warm golden dawn, and focus the emotional payoff on the **man restored in peace**.
 4. **Cross-Scene Bleed Fix:**
-   - If the previous image in a chat contains chains, smoke, or red eyes, **start a fresh chat** (or use a clean Jesus reference image) before generating a solo Jesus frame.
+   - If the previous image in a chat contains chains, smoke, or red glows, **start a fresh chat** (and attach the clean `photo-1` Jesus reference image) before generating a solo Jesus frame.
+
+## Approval Gate (Hard Rule — Same as 2D Shorts)
+- **Always present the full storyline & scene-by-scene storyboard FIRST** and wait for explicit user approval **before** delivering Google Flow prompts or generating any images/clips.
+- Only proceed to image/animation prompts after the user confirms they like the storyline, pacing, and ending.
 
 ## Active Long-Form Project: Jesus vs. Legion (Mark 5:1–20)
 - **Runtime:** ~3:00 (`16:9`)
