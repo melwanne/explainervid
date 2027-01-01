@@ -11,17 +11,25 @@ Separate memory file for **long-form YouTube videos (`16:9`, 2–5 min)** modele
 - **Audio Rule:** Low dark drone under Acts 1–3 → cut to **total silence** right before the climax command → sub-bass shockwave boom on impact → warm piano/strings under golden dawn resolution.
 
 ## Visual & Style Lock (Always Include in Prompts)
-- **Medium:** Dark-fantasy 2D painterly anime, clean sharp dark ink outlines, rich digital cel-shading, intense chiaroscuro lighting, volumetric smoke/dust/embers.
+- **Medium (Lead Every Prompt With This):** `2D dark-fantasy painterly anime illustration, flat cel-shaded colors, clean sharp dark ink outlines, NOT photorealistic, NOT 3D render, NOT live action.`
 - **Color Progression:** Burnt-orange & deep crimson twilight (conflict) → warm golden-amber dawn (victory/healing).
 - **Technical Negatives:** `No subtitles. No text. No watermark. No flicker.`
 
+## AI Prompt Animation Guardrails (Anti-Bleed & Reverent Victory)
+1. **Strict Character Visual Separation (Prevent Attribute Bleed):**
+   - **Never** let the possessed man and Jesus share hair, beard, or silhouette—otherwise AI models morph them into each other across scenes in the same chat.
+   - **Possessed Man (Legion):** Gaunt, ash-covered, **cropped messy dark hair (NOT long hair), patchy stubble**, torn grey-brown cloth wrap, rusted iron cuffs, hunched posture. Keep his eyes **human, exhausted, and haunted** (no glowing red eyeballs; keep red glows strictly as distant hints in the smoke behind him).
+   - **Jesus:** Calm, humble, compassionate presence—**shoulder-length dark brown hair, neat short beard, clean cream linen tunic with muted terracotta/crimson woven mantle**.
+2. **Jesus Prompt Safety Anchors (Always Append to Any Jesus Scene):**
+   - `Serene peaceful human eyes, gentle compassionate expression. No chains, no smoke, no red eyes, no dark aura, no lightning, no glowing superhero effects.`
+3. **Reverent Victory — NOT Superhero Jesus:**
+   - **Ban superhero words** for Jesus (`explosive`, `shockwave blast`, `laser beam`, `speed lines`, `superhero pose`, `blinding energy`).
+   - Show **His quiet, unshakeable victory**: stillness in the storm, one calm open hand, a single spoken word, darkness simply withdrawing/fading into dawn, and focus the emotional payoff on the **man restored in peace**.
+4. **Cross-Scene Bleed Fix:**
+   - If the previous image in a chat contains chains, smoke, or red eyes, **start a fresh chat** (or use a clean Jesus reference image) before generating a solo Jesus frame.
+
 ## Active Long-Form Project: Jesus vs. Legion (Mark 5:1–20)
 - **Runtime:** ~3:00 (`16:9`)
-- **Assets:** `4 × 8s` Google Flow clips (`Veo 3.1 – Fast`) + `9 × 16:9` still keyframes.
-- **Structure:**
-  1. `0:00–0:20` Cold Open — Flow #1 (possessed man rises in chains) + Still 1 (boat lands)
-  2. `0:20–1:10` Stakes — Stills 2–4 (broken shackles, cliff overlook, Jesus walking into tombs)
-  3. `1:10–2:00` Confrontation — Flow #2 ("What is your name?") + Stills 5–6 ("We are many", herd on cliff)
-  4. `2:00–2:30` Climax — Flow #3 ("Come out of him" + shockwave) + Flow #4 (herd plunges into sea) + Still 7 (calm sea)
-  5. `2:30–3:00` Aftermath — Stills 8–9 (healed man at Jesus's feet, golden sunrise parting shot)
+- **Assets:** `4 × 8s` Google Flow clips (`Veo 3.1 – Fast`) + `9 × 16:9` still keyframes (or 10 Image+Animate pairs).
 - **Next Candidate Story (already drafted for Shorts):** Archangel Michael vs. the Dragon / Lucifer (Revelation 12:7–9) — 3 chained `8s` Flow clips (`20s` trimmed).
+
