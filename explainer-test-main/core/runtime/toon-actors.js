@@ -199,9 +199,12 @@ export function drawActor(c, x, y, s, P, look = LOOKS.gideon, opts = {}) {
     c.restore();
   }
 
-  // ---- tunic: broad shoulders -> waist -> flared skirt to the knee
-  const hemY = hip[1] + 138 + (P.footL[1] + P.footR[1]) * 0.1;
-  const flare = 62 + P.crouch * 14 + Math.abs(P.lean) * 26 + ya * 8;
+  // ---- outfit: 'tunic' (default), 'robe' (ankle-length flowing), or 'armor' (breastplate + pleated skirt)
+  const outfit = look.outfit ?? 'tunic';
+  const hemY = outfit === 'robe'
+    ? hip[1] + 248 + (P.footL[1] + P.footR[1]) * 0.06
+    : hip[1] + 138 + (P.footL[1] + P.footR[1]) * 0.1;
+  const flare = (outfit === 'robe' ? 76 : 62) + P.crouch * 14 + Math.abs(P.lean) * 26 + ya * 8;
   const aL = up(-56, shY + 92), aR = up(56, shY + 92), wL = up(-46, -10), wR = up(46, -10);
   c.beginPath();
   c.moveTo(nb[0] - 24, nb[1]);
@@ -214,16 +217,47 @@ export function drawActor(c, x, y, s, P, look = LOOKS.gideon, opts = {}) {
   c.quadraticCurveTo(shR[0] - 10, shR[1] - 12, nb[0] + 24, nb[1]);
   c.quadraticCurveTo(nb[0], nb[1] + 12, nb[0] - 24, nb[1]);
   c.closePath();
-  c.fillStyle = look.robe; c.fill(); c.lineWidth = o; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
-  lightPass(c, hip[0] - flare - 20, shL[1] - 30, flare * 2 + 40, 360, L);
-  // chest V (skin) + collar
-  c.beginPath(); c.moveTo(nb[0] - 22, nb[1] + 2); c.lineTo(nb[0] + 22, nb[1] + 2); c.lineTo(nb[0] + yaw * 6, nb[1] + 54); c.closePath();
-  c.fillStyle = look.skinDark; c.fill(); c.lineWidth = o * 0.6; c.strokeStyle = INK; c.stroke();
-  c.strokeStyle = look.robeDark; c.lineWidth = 6; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(nb[0] - 24, nb[1]); c.lineTo(nb[0] + yaw * 6, nb[1] + 56); c.lineTo(nb[0] + 24, nb[1]); c.stroke();
-  // cloth folds (follow the body, a little secondary sway)
-  c.strokeStyle = look.robeDark; c.lineWidth = 4.5;
-  for (const f of [-0.6, -0.25, 0.2, 0.58]) { c.beginPath(); c.moveTo(hip[0] + f * 38, hip[1] + 24); c.quadraticCurveTo(hip[0] + f * 60 + wob(0.3, f * 9), hip[1] + 80, hip[0] + f * flare * 1.05 + wob(0.7, f * 6), hemY - 6); c.stroke(); }
+  c.fillStyle = outfit === 'armor' ? look.robeDark : look.robe;
+  c.fill(); c.lineWidth = o; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+  lightPass(c, hip[0] - flare - 20, shL[1] - 30, flare * 2 + 40, outfit === 'robe' ? 460 : 360, L);
+
+  if (outfit === 'armor') {
+    // Sculpted breastplate over upper torso
+    c.beginPath();
+    c.moveTo(nb[0] - 28, nb[1] + 4);
+    c.lineTo(shL[0] + 2, shL[1] + 12);
+    c.lineTo(wL[0] + 4, wL[1] - 6);
+    c.quadraticCurveTo(hip[0], hip[1] + 4, wR[0] - 4, wR[1] - 6);
+    c.lineTo(shR[0] - 2, shR[1] + 12);
+    c.lineTo(nb[0] + 28, nb[1] + 4);
+    c.quadraticCurveTo(nb[0], nb[1] + 26, nb[0] - 28, nb[1] + 4);
+    c.closePath();
+    c.fillStyle = look.armor ?? '#8c8f96';
+    c.fill(); c.lineWidth = o * 0.85; c.strokeStyle = INK; c.stroke();
+    // Chest plate highlight & ridge lines
+    c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(nb[0] - 16, shY + 52); c.quadraticCurveTo(nb[0], shY + 64, nb[0] + 16, shY + 52); c.stroke();
+    c.beginPath(); c.moveTo(nb[0], shY + 60); c.lineTo(nb[0], hip[1] - 18); c.stroke();
+    // Pleated skirt strips
+    c.strokeStyle = INK; c.lineWidth = 4;
+    for (const f of [-0.6, -0.3, 0, 0.3, 0.6]) {
+      c.beginPath(); c.moveTo(hip[0] + f * 44, hip[1] + 14); c.lineTo(hip[0] + f * flare * 0.95, hemY - 2); c.stroke();
+    }
+  } else {
+    // chest V (skin) + collar
+    c.beginPath(); c.moveTo(nb[0] - 22, nb[1] + 2); c.lineTo(nb[0] + 22, nb[1] + 2); c.lineTo(nb[0] + yaw * 6, nb[1] + 54); c.closePath();
+    c.fillStyle = look.skinDark; c.fill(); c.lineWidth = o * 0.6; c.strokeStyle = INK; c.stroke();
+    c.strokeStyle = look.robeDark; c.lineWidth = 6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(nb[0] - 24, nb[1]); c.lineTo(nb[0] + yaw * 6, nb[1] + 56); c.lineTo(nb[0] + 24, nb[1]); c.stroke();
+    if (outfit === 'robe') {
+      // diagonal mantle sash across chest for prophet/king robe
+      c.strokeStyle = look.sash; c.lineWidth = 22; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(shL[0] + 14, shL[1] + 14); c.quadraticCurveTo(hip[0], hip[1] - 60, wR[0] - 4, wR[1] - 4); c.stroke();
+    }
+    // cloth folds (follow the body, a little secondary sway)
+    c.strokeStyle = look.robeDark; c.lineWidth = 4.5;
+    for (const f of [-0.6, -0.25, 0.2, 0.58]) { c.beginPath(); c.moveTo(hip[0] + f * 38, hip[1] + 24); c.quadraticCurveTo(hip[0] + f * 60 + wob(0.3, f * 9), hip[1] + 80, hip[0] + f * flare * 1.05 + wob(0.7, f * 6), hemY - 6); c.stroke(); }
+  }
   // sash across the waist (angled) + hanging tail
   const bl = up(-50, -8), br = up(50, -8);
   c.beginPath(); c.moveTo(bl[0] - 4, bl[1] - 14); c.lineTo(br[0] + 4, br[1] - 14); c.lineTo(br[0] + 6, br[1] + 16); c.lineTo(bl[0] - 6, bl[1] + 16); c.closePath();
@@ -287,6 +321,8 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
   const hasHelm = !!look.helmet;
   const headStyle = look.headStyle ?? 'headcloth';
   const beardStyle = look.beardStyle ?? (look.beardLen > 0 ? 'full' : 'none');
+  const faceShape = look.faceShape ?? 'oval';
+  const eyeStyle = look.eyeStyle ?? 'almond';
   const tl = Math.sin(t * 3.1) * 10 * P.wind;
   // headcloth tails or flowing back hair behind head
   if (!hasHelm && headStyle === 'headcloth') {
@@ -307,19 +343,41 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
   }
   // ears
   for (const m of [-1, 1]) inked(c, () => c.ellipse(m * (rx - 1) + fx * 0.3, 2, 8, 13, 0, 0, TAU), look.skin, o * 0.6);
-  // face: skull + tapered jaw
+  // face shape: oval / square / round / narrow
   const face = () => {
-    c.moveTo(fx * 0.3, top);
-    c.bezierCurveTo(rx * 1.05 + fx * 0.3, top, rx + fx * 0.3, -8, rx * 0.86 + fx * 0.3, 14);
-    c.bezierCurveTo(rx * 0.7, chin - 6, rx * 0.3, chin, fx * 0.3, chin);
-    c.bezierCurveTo(-rx * 0.3, chin, -rx * 0.7, chin - 6, -rx * 0.86 + fx * 0.3, 14);
-    c.bezierCurveTo(-rx + fx * 0.3, -8, -rx * 1.05 + fx * 0.3, top, fx * 0.3, top);
+    if (faceShape === 'square') {
+      c.moveTo(fx * 0.3, top);
+      c.bezierCurveTo(rx * 1.05 + fx * 0.3, top, rx * 1.04 + fx * 0.3, -4, rx * 0.98 + fx * 0.3, 28);
+      c.quadraticCurveTo(rx * 0.86 + fx * 0.3, chin, fx * 0.3, chin + 2);
+      c.quadraticCurveTo(-rx * 0.86 + fx * 0.3, chin, -rx * 0.98 + fx * 0.3, 28);
+      c.bezierCurveTo(-rx * 1.04 + fx * 0.3, -4, -rx * 1.05 + fx * 0.3, top, fx * 0.3, top);
+    } else if (faceShape === 'round') {
+      c.ellipse(fx * 0.3, 2, rx * 1.06, 44, 0, 0, TAU);
+    } else if (faceShape === 'narrow') {
+      c.moveTo(fx * 0.3, top - 2);
+      c.bezierCurveTo(rx * 0.9 + fx * 0.3, top, rx * 0.88 + fx * 0.3, -6, rx * 0.72 + fx * 0.3, 20);
+      c.quadraticCurveTo(rx * 0.48 + fx * 0.3, chin + 2, fx * 0.3, chin + 6);
+      c.quadraticCurveTo(-rx * 0.48 + fx * 0.3, chin + 2, -rx * 0.72 + fx * 0.3, 20);
+      c.bezierCurveTo(-rx * 0.88 + fx * 0.3, -6, -rx * 0.9 + fx * 0.3, top, fx * 0.3, top - 2);
+    } else {
+      c.moveTo(fx * 0.3, top);
+      c.bezierCurveTo(rx * 1.05 + fx * 0.3, top, rx + fx * 0.3, -8, rx * 0.86 + fx * 0.3, 14);
+      c.bezierCurveTo(rx * 0.7, chin - 6, rx * 0.3, chin, fx * 0.3, chin);
+      c.bezierCurveTo(-rx * 0.3, chin, -rx * 0.7, chin - 6, -rx * 0.86 + fx * 0.3, 14);
+      c.bezierCurveTo(-rx + fx * 0.3, -8, -rx * 1.05 + fx * 0.3, top, fx * 0.3, top);
+    }
   };
   inked(c, face, look.skin, o);
   c.beginPath(); face(); lightPass(c, -rx, top, rx * 2, 100, L);
   if (!showBack) {
     const blink = (t % 3.3) > 3.18;
     const eo = clamp(P.eyes, 0.1, 1.3);
+    // subtle forehead / cheek age lines for elders & prophets
+    if (look.ageLines) {
+      c.strokeStyle = 'rgba(60,34,20,0.34)'; c.lineWidth = 2.6; c.lineCap = 'round';
+      for (const fy of [-30, -24]) { c.beginPath(); c.moveTo(-16 + fx * 0.4, fy); c.quadraticCurveTo(fx * 0.4, fy - 3, 16 + fx * 0.4, fy); c.stroke(); }
+      for (const m of [-1, 1]) { c.beginPath(); c.moveTo(m * 24 + fx * 0.5, 4); c.lineTo(m * 30 + fx * 0.5, 14); c.stroke(); }
+    }
     // beard styles: none / short / full / long
     if (beardStyle !== 'none') {
       const bl = beardStyle === 'long' ? 1.4 : beardStyle === 'short' ? 0.35 : (look.beardLen || 0.8);
@@ -349,15 +407,23 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
       c.save(); c.translate(ex, ey);
       if (blink) { c.strokeStyle = INK; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-10, 1); c.quadraticCurveTo(0, 5, 10, 1); c.stroke(); }
       else {
-        const almond = () => { c.moveTo(-11, 1); c.quadraticCurveTo(0, -9 * eo, 11, 1); c.quadraticCurveTo(0, 7 * eo, -11, 1); c.closePath(); };
-        c.beginPath(); almond(); c.fillStyle = '#f4ecdc'; c.fill();
+        const eyH = eyeStyle === 'gentle' ? 11.5 : eyeStyle === 'sharp' ? 6.5 : eyeStyle === 'old' ? 7.5 : 9;
+        const eyDrop = eyeStyle === 'sharp' ? m * 1.8 : 0;
+        const eyePath = () => {
+          c.moveTo(-11, 1 - eyDrop);
+          c.quadraticCurveTo(0, -eyH * eo, 11, 1 + eyDrop);
+          c.quadraticCurveTo(0, (eyH - 2) * eo, -11, 1 - eyDrop);
+          c.closePath();
+        };
+        c.beginPath(); eyePath(); c.fillStyle = '#f4ecdc'; c.fill();
         c.save(); c.clip();
         c.fillStyle = '#2a170e'; c.beginPath(); c.arc(P.look[0] * 3.4 + yaw * 2.5, P.look[1] * 2.2, 5.6, 0, TAU); c.fill();
         c.fillStyle = '#000'; c.beginPath(); c.arc(P.look[0] * 3.4 + yaw * 2.5, P.look[1] * 2.2, 2.6, 0, TAU); c.fill();
         c.fillStyle = '#fff'; c.beginPath(); c.arc(P.look[0] * 3.4 + yaw * 2.5 + 1.8, P.look[1] * 2.2 - 1.8, 1.5, 0, TAU); c.fill();
         c.restore();
-        c.beginPath(); almond(); c.lineWidth = o * 0.55; c.strokeStyle = INK; c.stroke();
-        c.strokeStyle = INK; c.lineWidth = 4.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-12, 1); c.quadraticCurveTo(0, -10 * eo, 12, 1); c.stroke();
+        c.beginPath(); eyePath(); c.lineWidth = o * 0.55; c.strokeStyle = INK; c.stroke();
+        c.strokeStyle = INK; c.lineWidth = eyeStyle === 'old' ? 5.2 : 4.5; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-12, 1 - eyDrop); c.quadraticCurveTo(0, -(eyH + 1) * eo, 12, 1 + eyDrop); c.stroke();
       }
       c.restore();
       // brows
@@ -441,6 +507,41 @@ function drawHead(c, h, P, look, { t, yaw, L, o, back: showBack, tilt }) {
     c.beginPath(); c.moveTo(-rx - 14, -38); c.quadraticCurveTo(0, -56, rx + 14, -34); c.stroke();
     c.restore();
     c.beginPath(); turb(); c.lineWidth = o; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+  } else if (headStyle === 'crown') {
+    // Royal golden crown with jagged points and gems
+    c.beginPath();
+    c.moveTo(-rx - 2, -18);
+    c.lineTo(-rx - 6, top - 28);
+    c.lineTo(-rx * 0.45, -34);
+    c.lineTo(0, top - 38);
+    c.lineTo(rx * 0.45, -34);
+    c.lineTo(rx + 6, top - 28);
+    c.lineTo(rx + 2, -18);
+    c.quadraticCurveTo(0, -28, -rx - 2, -18);
+    c.closePath();
+    c.fillStyle = look.crown ?? '#e8b948'; c.fill();
+    c.lineWidth = o * 0.85; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+    // Ruby/emerald gems along band
+    for (const [gx, col] of [[-rx * 0.55, '#c82a2a'], [0, '#2a8f5e'], [rx * 0.55, '#c82a2a']]) {
+      c.fillStyle = col; c.beginPath(); c.arc(gx, -28, 5, 0, TAU); c.fill();
+    }
+  } else if (headStyle === 'bald') {
+    // Clean bald crown with subtle side tufts and sheen
+    c.fillStyle = 'rgba(255,255,255,0.28)';
+    c.beginPath(); c.ellipse(-10, top + 12, 14, 6, -0.35, 0, TAU); c.fill();
+    c.fillStyle = look.hair; c.strokeStyle = INK; c.lineWidth = o * 0.7;
+    for (const m of [-1, 1]) {
+      c.beginPath(); c.ellipse(m * (rx - 2), -8, 9, 14, m * 0.25, 0, TAU); c.fill(); c.stroke();
+    }
+  } else if (headStyle === 'short') {
+    // Short cropped hair cap
+    c.beginPath();
+    c.moveTo(-rx - 2, -10);
+    c.bezierCurveTo(-rx - 6, top - 16, rx + 6, top - 16, rx + 2, -10);
+    c.quadraticCurveTo(rx * 0.5, -28, 0, -24);
+    c.quadraticCurveTo(-rx * 0.5, -28, -rx - 2, -10);
+    c.closePath();
+    c.fillStyle = look.hair; c.fill(); c.lineWidth = o * 0.85; c.strokeStyle = INK; c.stroke();
   } else {
     const cloth = () => {
       c.moveTo(-rx - 5, 2);
