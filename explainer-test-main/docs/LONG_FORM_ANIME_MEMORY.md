@@ -10,11 +10,12 @@ Separate memory file for **long-form YouTube videos (`16:9`, 2–5 min)** modele
   - **Act 5 (Resolution / Dawn):** Slow pull-back `108% → 100%`
 - **Audio Rule:** Low dark drone under Acts 1–3 → cut to **total silence** right before the climax command → sub-bass shockwave boom on impact → warm piano/strings under golden dawn resolution.
 
-## Visual & Style Lock (Always Include in Prompts — Modeled on Approved `photo-1` Render)
-- **Medium (Lead Every Prompt With This):** `Theatrical dark-fantasy 2D anime film still, clean sharp dark ink outlines, rich painterly cel-shading, intense chiaroscuro lighting, volumetric mist and drifting embers, epic wide cinematic scale.`
+## Visual & Style Lock (Always Include in Prompts — Photorealistic Every Scene)
+- **Medium (Lead Every Prompt With This):** `Photorealistic live-action biblical epic 35mm cinema film still, natural skin and fabric textures, dramatic chiaroscuro lighting, volumetric sea mist and drifting embers, epic wide cinematic scale, shot on anamorphic lens, shallow depth of field.`
+- **Hard Rule (Dec 31, 2026):** **Make every scene photorealistic** — do NOT revert to flat cel-shaded cartoon/2D anime phrasing.
 - **Color Progression:** Burnt-orange & deep crimson twilight sky with warm amber horizon reflections (conflict) → warm golden-amber dawn over glassy turquoise-gold water (victory/healing).
 - **Technical Negatives (Keep Minimal at the Very End):** `No text, no watermark.` *(For video Animate prompts: `No subtitles, no text.`)*
-- **Reference Lock:** Attach the approved `photo-1` frame (Jesus on boat under crimson twilight cliffs) as style/character reference in Google Flow whenever generating Jesus scenes.
+- **Reference Lock:** Attach your best approved photorealistic Jesus reference frame in Google Flow whenever generating subsequent Jesus scenes to lock face, hair, and deep crimson mantle consistency.
 - **Settings Reminder:** Always instruct **`16:9` · `Veo 3.1 – Fast` · `x1`** (lowest credit cost), and **bake every camera motion** (`slow zoom-in`, `push-in`, `pull-back`, `shake`) directly inside the Animate prompt for one-click copy-paste.
 
 ## AI Prompt Animation Guardrails (Anti-Bleed, Rich Lighting & Reverent Victory)
