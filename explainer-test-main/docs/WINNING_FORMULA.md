@@ -40,10 +40,16 @@
 ## 3. Our Victorious Winning Formula (*Reliving Bible 3D*)
 1. **Format:** `$0` Canvas 2D (`toon-actors.js` + `toon-world.js`), **distinct silhouettes per character** (height, build, hair/turban/curly/headcloth, beard style).
 2. **Thumbnail / Frame 1 (Scroll-Stop):** High-contrast split lighting (dark/bitter/danger vs. radiant amber/turquoise-gold), **huge expressive hero face/action**, **2–4 word bold curiosity hook** (NO negations like *"never / didn't"*), clean **verse badge**.
-3. **Script Engine:**
-   - Default fast format (`fourth-man-fire`): ~20–24s / 7–8 scenes.
-   - Deeper explainer trial (`EXPLAINER_STORY_TRIAL.md`): ~35–45s / 9–10 scenes with **6-beat story + explanation + Jesus reversal**.
-   - **Always** speak directly to **"you"** in the final beat with an **unmistakably triumphant, faith-filled payoff**.
+3. **Script Engine (6-Beat "Story + Explanation" — Merged from `EXPLAINER_STORY_TRIAL.md`):**
+   - **Proven winner:** *Bitter Water* (`0:32`) hit **`34.9%` stayed-to-watch** (new 2D record) and **`0:23` AVD (`73.2%` watch-through)**.
+   - **Default runtime:** **~24–35s / 7–10 scenes** (tighter than the old 40–50s draft; every middle beat ≤4.0s).
+   - **The 6 Beats:**
+     1. **Everyday Curiosity / Twist Hook (`0–2s`):** ≤5 words, concrete odds/twist *first*, zero negations, `deep hit at 0%` + bold Frame-1 badge.
+     2. **Pull the Receipt:** Cite the exact verse immediately to validate the viewer's question.
+     3. **Context Flip ("Look one line up"):** Reveal a surprising nearby verse/detail that breaks the assumption.
+     4. **Human Historical Explanation:** Explain *why* it mattered in that world (short, vivid, zero midpoint repeats or rhetorical question stalls).
+     5. **The Jesus Reversal:** Turn the OT detail directly into an emotional revelation about Jesus / God's love (jump straight from miracle impact — cut didactic *"It wasn't magic..."* bridges).
+     6. **Personal Triumphant Payoff:** Speak straight to **"you"** in 1 bold, faith-filled sentence (never hedged or negative).
 4. **Visual Craft:** Zero repeated camera angles, bold impact flash at climax, clean safe-zone top scripture banners, zero dead air (>0.20s), seamless end-to-start loop.
 5. **Channel Identity:** `#RelivingBible3D #BibleShorts #Shorts` + Scripture reference right in the title.
 

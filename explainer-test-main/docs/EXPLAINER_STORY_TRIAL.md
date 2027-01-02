@@ -1,7 +1,7 @@
 # Trial Memory: Story + Explanation Format (`@holystories_tv` Experiment)
 
-> **Status:** `TRIAL / EXPERIMENTAL` — keep separate from the locked `fourth-man-fire` baseline in [`docs/SCRIPT_LEARNINGS.md`](SCRIPT_LEARNINGS.md).  
-> **Revert rule:** If this trial doesn't beat our baseline retention / *Stayed to watch %*, simply ignore or delete this file and keep using the `fourth-man-fire` format in `SCRIPT_LEARNINGS.md`.
+> **Status:** `MERGED INTO docs/WINNING_FORMULA.md` *(Jan 2, 2027)* — *Bitter Water* (`0:32`) beat our baseline with **`34.9%` stayed-to-watch** and **`0:23` AVD (`73.2%`)**.  
+> Kept here as reference archive; use [`docs/WINNING_FORMULA.md`](WINNING_FORMULA.md) as the active source of truth.
 
 ## Reference Benchmark (`@holystories_tv`, 12.3K subs)
 - *"If the Bible forbids tattoos, why do so many Christians have them?"* (`p0_Gxmf8pg0`) — **1.1M views in 7 days**, 18K likes, 607 comments, **1:17**.
