@@ -44,4 +44,13 @@ Living log updated after every video generation so each script is sharper, tight
   - **1.1K views**, **67 likes** (~6.1% like rate), **387 engaged views** in 9 hours
   - **34.5% stayed to watch** / **65.5% swiped away** — **biggest 2D stayed-to-watch jump yet** (up from `19.5%` on Daniel and `20–24.4%` on Fourth Man in the Fire).
   - **What drove the jump:** High-stakes visual conflict right at Frame 1 (dark possessed man + orbiting crimson-eyed evil spirits), live scale/info card (`1 ROMAN LEGION ≈ 6,000`), and clear curiosity-question title.
+- **Bitter Water (`bitter-water` — *"Why Did Moses Throw a Stick in Bitter Water..."*, `0:32`, Trial #3):**
+  - **34.9% stayed to watch** / **65.1% swiped away** — **NEW 2D record** (+0.4 pts over `jesus-legion`)
+  - **0:23 AVD (`73.2%` watch-through)** — started `>100%` (replays), held flat `~90–95%` through `0:15`.
+  - **What to fix next:** (1) `≤5`-word twist-first hook + `deep hit at 0%` (12-word hook + `25%` delay caused `65.1%` early swipes), (2) zero midpoint repeats or rhetorical question stalls before climax, (3) cut didactic "lecture" bridge right after miracle impact (`0:16–0:22` dip).
+
+## Presentation Workflow Rules (User-Locked)
+1. **Always show the Cast image first** (rendered Canvas 2D cast sheet) for approval before the storyboard.
+2. **Always provide separate, full-resolution per-scene storyboard images** (one image per scene, zoomable on mobile/desktop) — never *only* a zoomed-out combined sheet.
+
 
